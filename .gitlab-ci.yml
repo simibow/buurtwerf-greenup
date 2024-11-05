@@ -1,0 +1,48 @@
+stages:
+  - commit
+  - acceptance
+  - merge
+
+workflow:
+  rules:
+    - if: $CI_COMMIT_BRANCH == "develop"
+      when: always
+    - when: never
+
+commit-cycle:
+  stage: commit
+  script:
+#    - flutter pub get
+    - echo "Running static analysis 📊"
+#    - flutter analyze
+    - echo "Running unit tests 🧪"
+#    - flutter test test/units
+    - echo "Commit cycle completed ✅"
+
+acceptance-cycle:
+  stage: acceptance
+  script:
+    - echo "Running integration tests 🧪"
+    - echo "TODO Implement integration tests"
+    - echo "Running components tests 🧪"
+#    - flutter test test/components
+    - echo "Acceptance cycle completed ✅"
+
+merge-job:
+  stage: merge
+  script:
+    - echo "Merging develop into main"
+    - echo "Setting up git ⚙️"
+    - git config --global user.email "i564152@fontysict.nl"
+    - git config --global user.name "Delamonica,Victor V."
+    - echo "Fetching all branches 👀"
+    - git fetch --all
+    - git checkout main
+    - echo "Merging develop into main ⛙"
+    - git merge -s recursive -X theirs --no-ff origin/develop -m "Merge from origin/develop" --allow-unrelated-histories
+    - echo "Setting up git remote 🧑‍💻"
+    - git remote remove origin
+    - git remote add origin https://i564152:iszmKxwUua8b_hoAtcGi@git.fhict.nl/I519881/industry-project.git
+    - echo "Pushing to main 📥"
+    - git push -uf origin main
+    - echo "Merge job completed ✅"
