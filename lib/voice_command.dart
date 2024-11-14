@@ -1,5 +1,8 @@
 import 'package:flutter/material.dart';
 import 'main.dart';
+import 'dart:async';
+import 'package:speech_to_text/speech_to_text.dart';
+import 'package:permission_handler/permission_handler.dart';
 
 // The feature which allows the user to say out loud the number of tiles removed and increment the number automatically.
 
@@ -11,8 +14,81 @@ class MyVoiceCommands extends StatefulWidget {
 }
 
 class _MyVoiceCommandsState extends State<MyVoiceCommands> {
+
+  late SpeechToText _speech;
+  var _text = "Press the button to start listening"; // For testing include the text which will change based on input. This package doesn't allow for continous speech.
+  bool _isListening = false; // By default, when button pressed start listening (changes the button content)
+
+// Tile related variables 
+  int _numberOfTiles = 0; // This amount will be incremented
+
+  @override
+  void initState() {
+    super.initState();
+    _speech = SpeechToText(); // Speech will be initialized here
+    requestMicrophonePermission();
+  }
+
+// Request a microphone permission in case it's denied
+  Future<void> requestMicrophonePermission() async {
+    var status = await Permission.microphone.status;
+    if (!status.isGranted) {
+      await Permission.microphone.request();
+      print('Permission denied'); // Permission denied
+    }
+    else {
+      print('Permission granted'); // Permission granted
+    }
+  }
+
+// Function that actually listens for speech
+  void _listen() async {
+      if (!_isListening) { // Checks if it's not currently listening
+        bool available = await _speech.initialize();
+
+        if (available) {
+          setState(() => _isListening = true); // If speech available then start listening, change button etc.
+          _speech.listen(
+            onResult: (result) {
+              setState(() {
+                _text = result.recognizedWords; // The speech is then printed in the same text field
+                print(result.recognizedWords);
+              });
+            },
+          );
+        }
+      } else {
+        setState(() => _isListening = false); // Stop listening
+        _text = "Press the button to start speaking"; // Revert it back to the hint text
+        _speech.stop(); 
+      }
+    }
+
+// Simple UI with the speech displayed, and button to initalize it. To be replaced with regular app UI
   @override
   Widget build(BuildContext context) {
-    return Container();
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text('Voice Command App'),
+      ),
+      body: Padding(
+        padding: const EdgeInsets.all(16.0),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Text(
+              _text,
+              style: const TextStyle(fontSize: 24),
+              textAlign: TextAlign.center,
+            ),
+            const SizedBox(height: 20),
+            ElevatedButton(
+              onPressed: _listen,
+              child: Text(_isListening ? 'Stop Listening' : 'Start Listening'),
+            ),
+          ],
+        ),
+      ),
+    );
   }
 }
