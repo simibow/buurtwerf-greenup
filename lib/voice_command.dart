@@ -43,26 +43,38 @@ class _MyVoiceCommandsState extends State<MyVoiceCommands> {
 
 // Function that actually listens for speech
   void _listen() async {
-      if (!_isListening) { // Checks if it's not currently listening
-        bool available = await _speech.initialize();
+    if (!_isListening) {   // Check if it's not currently listening
+      bool available = await _speech.initialize();
 
-        if (available) {
-          setState(() => _isListening = true); // If speech available then start listening, change button etc.
-          _speech.listen(
-            onResult: (result) {
-              setState(() {
-                _text = result.recognizedWords; // The speech is then printed in the same text field
-                print(result.recognizedWords);
-              });
-            },
-          );
-        }
-      } else {
-        setState(() => _isListening = false); // Stop listening
-        _text = "Press the button to start speaking"; // Revert it back to the hint text
-        _speech.stop(); 
+      if (available) {
+        setState(() {
+          _isListening = true; // If speech is available, start listening
+        });
+
+        _speech.listen(
+          onResult: (result) {
+            setState(() {
+              _text = result.recognizedWords; // The speech is printed in the same text field
+              print(result.recognizedWords); 
+            });
+
+            // Check if it's a final result, meaning the user has finished speaking
+            if (result.finalResult) {
+              _text = "Press the button to start speaking"; // Revert it back to the hint text
+              _isListening = false;
+            }
+          },
+        );
       }
+    } else {
+      setState(() {
+        _isListening = false; // Stop listening when button is pressed again
+        _text = "Press the button to start speaking"; // Revert it back to the hint text
+      });
+      _speech.stop(); // Stop the listening session
     }
+  }
+
 
 // Simple UI with the speech displayed, and button to initalize it. To be replaced with regular app UI
   @override
