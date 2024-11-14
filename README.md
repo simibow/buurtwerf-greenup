@@ -24,7 +24,6 @@ Ensure you have Flutter installed along with the necessary IDE and platform-spec
 Run the App
 Use the following commands to clean and retrieve dependencies:
 
-cd series_app_duo
 flutter clean
 flutter pub get
 flutter run
