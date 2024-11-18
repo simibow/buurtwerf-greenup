@@ -42,7 +42,7 @@ merge-job:
     - git merge -s recursive -X theirs --no-ff origin/develop -m "Merge from origin/develop" --allow-unrelated-histories
     - echo "Setting up git remote 🧑‍💻"
     - git remote remove origin
-    - git remote add origin https://i564152:RsNpz_zgsMAjGnX5R7B5@git.fhict.nl/I519881/industry-project.git
+    - git remote add origin https://i564152:RsNpz_zgsMAjGnX5R7B5@git.fhict.nl/I564152/industry-project.git
     - echo "Pushing to main 📥"
     - git push -uf origin main
     - echo "Merge job completed ✅"
