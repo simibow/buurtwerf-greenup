@@ -77,30 +77,13 @@ class _MyVoiceCommandsState extends State<MyVoiceCommands> {
   }
 
 // Works only if package detects integers This function uses regular expression to detect numbers from the stt, used https://api.flutter.dev/flutter/dart-core/RegExp-class.html 
-// which allows for checking for a match from text inputs. Issue here is that STT writes the digits in strings not integers so they need to be coded beforehand
-  // void _detectNumber(String recognizedWords) {
-  //   final RegExp numberRegex = RegExp(r'\d+'); // Look for digits in a row, not one but also more e.g. 15
-  //   final match = numberRegex.firstMatch(recognizedWords);
+// which allows for checking for a match from text inputs. Issue here is that STT writes the digits in strings not integers so they need to be coded beforehand in 
+// an array. Strange thing is that until 10 one solution works the other one doesn't as if after 10
+// the stt package converts the said numbers into integers immediately without having to use this array so there are both conditions present.
+// Regular expressions have the same syntax as Javascript in Dart
 
-  //   if (match != null) {
-  //     // Extract the number from the match and parse it to be able to increment tiles
-  //     final detectedNumber = int.parse(match.group(0)!);
-
-  //     // Increment the number of tiles with the number said by the user
-  //     setState(() {
-  //       _numberOfTiles += detectedNumber;
-  //     });
-
-  //     print('Detected number: $detectedNumber');
-  //     print('Updated number of tiles: $_numberOfTiles');
-  //   } else {
-  //     print('No number detected in speech');
-  //   }
-  // }
-
-  void _detectNumber(String recognizedWords) {
-
-  // Array of written numbers to their digit equivalents because stt doesnt recognize them by itself
+ void _detectNumber(String recognizedWords) {
+  // A map with key n value pairs for written numbers 
   final Map<String, int> wordToDigit = {
     'zero': 0,
     'one': 1,
@@ -113,37 +96,44 @@ class _MyVoiceCommandsState extends State<MyVoiceCommands> {
     'eight': 8,
     'nine': 9,
     'ten': 10,
-    'eleven': 11,
-    'twelve': 12,
-    'thirteen': 13,
-    'fourteen': 14,
-    'fifteen': 15,
   };
 
   int detectedNumber = 0; // To store the detected number
 
-  // Split the recognized words into individual words
-  for (String word in recognizedWords.split(' ')) {
-    // Check if the number exists in the array (assuming they wouldn't give high numbers I'd keep it only until 15)
-    if (wordToDigit.containsKey(word.toLowerCase())) {
-      detectedNumber = wordToDigit[word.toLowerCase()]!;
+  final RegExp numberRegex = RegExp(r'\d+'); // Match digits in a row, + means there can be more than one e.g. one and five = 15
+  final match = numberRegex.firstMatch(recognizedWords);
 
-      setState(() {
-        _numberOfTiles += detectedNumber; // Increment the number of tiles with the number said by the user
-      });
+  // If there is a match then parse it into an integer and print to see it
+  if (match != null) {
+    detectedNumber = int.parse(match.group(0)!); // Parse the first match
+    print('Detected number from regular expression: $detectedNumber'); // Different console logs to see which condition was executed
+  }
 
-      print('Detected written number: $detectedNumber');
-      print('Updated number of tiles: $_numberOfTiles');
+  // If no number was detected from regular expression, check written numbers from the map
+  if (detectedNumber == 0) {
+    for (String word in recognizedWords.split(' ')) {
+      // Check if the word (number) is present in my hardcoded map
+      if (wordToDigit.containsKey(word.toLowerCase())) {
+        detectedNumber = wordToDigit[word.toLowerCase()]!;
 
-      break; // Exit loop after detecting the first number
+        print('Detected number from array: $detectedNumber'); // Different console logs to see which condition was executed
+        break; // Exit loop after finding the first match
+      }
     }
   }
 
-  if (detectedNumber == 0) {
-    print('No number detected in speech');
+  // Only increment tiles if a valid number is detected
+  if (detectedNumber > 0) {
+    setState(() {
+      _numberOfTiles += detectedNumber; // Increment the number of tiles by digit given by the user
+    });
+
+    print('Updated number of tiles: $_numberOfTiles'); // See the current amount
+  } 
+  else {
+    print('No number detected in speech'); // In case of no number detected from speech nothing happens, print to know
   }
 }
-
 
 // Simple UI with the speech displayed, and button to initalize it. To be replaced with regular app UI
   @override
@@ -167,6 +157,9 @@ class _MyVoiceCommandsState extends State<MyVoiceCommands> {
               onPressed: _listen,
               child: Text(_isListening ? 'Stop Listening' : 'Start Listening'),
             ),
+
+            const SizedBox(height: 20),
+            Text('$_numberOfTiles tiles removed in total')
           ],
         ),
       ),
