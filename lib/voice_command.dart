@@ -60,6 +60,7 @@ class _MyVoiceCommandsState extends State<MyVoiceCommands> {
 
             // Check if it's a final result, meaning the user has finished speaking
             if (result.finalResult) {
+              _detectNumber(result.recognizedWords); // Pass the speech to the function to detect number
               _text = "Press the button to start speaking"; // Revert it back to the hint text
               _isListening = false;
             }
@@ -75,13 +76,34 @@ class _MyVoiceCommandsState extends State<MyVoiceCommands> {
     }
   }
 
+// This function uses regular expression to detect numbers from the stt, used https://api.flutter.dev/flutter/dart-core/RegExp-class.html 
+// which allows for checking for a match from text inputs. Issue here is that STT writes the digits in strings not integers so they need to be coded beforehand
+  void _detectNumber(String recognizedWords) {
+    final RegExp numberRegex = RegExp(r'\d+'); // Look for digits in a row, not one but also more e.g. 15
+    final match = numberRegex.firstMatch(recognizedWords);
+
+    if (match != null) {
+      // Extract the number from the match and parse it to be able to increment tiles
+      final detectedNumber = int.parse(match.group(0)!);
+
+      // Increment the number of tiles with the number said by the user
+      setState(() {
+        _numberOfTiles += detectedNumber;
+      });
+
+      print('Detected number: $detectedNumber');
+      print('Updated number of tiles: $_numberOfTiles');
+    } else {
+      print('No number detected in speech');
+    }
+  }
 
 // Simple UI with the speech displayed, and button to initalize it. To be replaced with regular app UI
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Voice Command App'),
+        title: const Text('Buurtwerf Appq'),
       ),
       body: Padding(
         padding: const EdgeInsets.all(16.0),
