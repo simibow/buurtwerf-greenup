@@ -76,27 +76,74 @@ class _MyVoiceCommandsState extends State<MyVoiceCommands> {
     }
   }
 
-// This function uses regular expression to detect numbers from the stt, used https://api.flutter.dev/flutter/dart-core/RegExp-class.html 
+// Works only if package detects integers This function uses regular expression to detect numbers from the stt, used https://api.flutter.dev/flutter/dart-core/RegExp-class.html 
 // which allows for checking for a match from text inputs. Issue here is that STT writes the digits in strings not integers so they need to be coded beforehand
+  // void _detectNumber(String recognizedWords) {
+  //   final RegExp numberRegex = RegExp(r'\d+'); // Look for digits in a row, not one but also more e.g. 15
+  //   final match = numberRegex.firstMatch(recognizedWords);
+
+  //   if (match != null) {
+  //     // Extract the number from the match and parse it to be able to increment tiles
+  //     final detectedNumber = int.parse(match.group(0)!);
+
+  //     // Increment the number of tiles with the number said by the user
+  //     setState(() {
+  //       _numberOfTiles += detectedNumber;
+  //     });
+
+  //     print('Detected number: $detectedNumber');
+  //     print('Updated number of tiles: $_numberOfTiles');
+  //   } else {
+  //     print('No number detected in speech');
+  //   }
+  // }
+
   void _detectNumber(String recognizedWords) {
-    final RegExp numberRegex = RegExp(r'\d+'); // Look for digits in a row, not one but also more e.g. 15
-    final match = numberRegex.firstMatch(recognizedWords);
 
-    if (match != null) {
-      // Extract the number from the match and parse it to be able to increment tiles
-      final detectedNumber = int.parse(match.group(0)!);
+  // Array of written numbers to their digit equivalents because stt doesnt recognize them by itself
+  final Map<String, int> wordToDigit = {
+    'zero': 0,
+    'one': 1,
+    'two': 2,
+    'three': 3,
+    'four': 4,
+    'five': 5,
+    'six': 6,
+    'seven': 7,
+    'eight': 8,
+    'nine': 9,
+    'ten': 10,
+    'eleven': 11,
+    'twelve': 12,
+    'thirteen': 13,
+    'fourteen': 14,
+    'fifteen': 15,
+  };
 
-      // Increment the number of tiles with the number said by the user
+  int detectedNumber = 0; // To store the detected number
+
+  // Split the recognized words into individual words
+  for (String word in recognizedWords.split(' ')) {
+    // Check if the number exists in the array (assuming they wouldn't give high numbers I'd keep it only until 15)
+    if (wordToDigit.containsKey(word.toLowerCase())) {
+      detectedNumber = wordToDigit[word.toLowerCase()]!;
+
       setState(() {
-        _numberOfTiles += detectedNumber;
+        _numberOfTiles += detectedNumber; // Increment the number of tiles with the number said by the user
       });
 
-      print('Detected number: $detectedNumber');
+      print('Detected written number: $detectedNumber');
       print('Updated number of tiles: $_numberOfTiles');
-    } else {
-      print('No number detected in speech');
+
+      break; // Exit loop after detecting the first number
     }
   }
+
+  if (detectedNumber == 0) {
+    print('No number detected in speech');
+  }
+}
+
 
 // Simple UI with the speech displayed, and button to initalize it. To be replaced with regular app UI
   @override
