@@ -12,11 +12,11 @@ workflow:
 commit-cycle:
   stage: commit
   script:
-#    - flutter pub get
+    - flutter pub get
     - echo "Running static analysis 📊"
-#    - flutter analyze
+    - flutter analyze
     - echo "Running unit tests 🧪"
-#    - flutter test test/units
+    - flutter test test/units
     - echo "Commit cycle completed ✅"
 
 acceptance-cycle:
