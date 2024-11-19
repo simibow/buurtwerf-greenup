@@ -21,8 +21,8 @@ class WorkDto {
     return WorkDto(
       address: json['address'],
       date: DateTime.parse(json['date']),
-      latitude: json['latitude'],
-      longitude: json['longitude'],
+      latitude: json['latitude'] ?? 0,
+      longitude: json['longitude'] ?? 0,
     );
   }
 
