@@ -7,12 +7,14 @@ class WorkDto {
   final DateTime date;
   double latitude;
   double longitude;
+  int numberOfTiles;
 
   WorkDto({
     required this.address,
     required this.date,
     this.latitude = 0,
     this.longitude = 0,
+    this.numberOfTiles = 0,
   });
 
   static WorkDto fromJson(Map<String, dynamic> json) {
@@ -32,5 +34,10 @@ class WorkDto {
       'latitude': latitude,
       'longitude': longitude,
     };
+  }
+
+  @override
+  String toString() {
+    return 'WorkDto{address: $address, date: $date, latitude: $latitude, longitude: $longitude, numberOfTiles: $numberOfTiles}';
   }
 }
