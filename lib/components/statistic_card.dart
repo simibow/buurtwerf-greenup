@@ -39,7 +39,7 @@ class _StatisticCardState extends State<StatisticCard> {
         children: [
           AutoText(
             widget.title,
-            fontSize: 18,
+            fontSize: MediaQuery.of(context).size.width * 0.04,
             fontWeight: FontWeight.bold,
           ),
           const SizedBox(height: 16),

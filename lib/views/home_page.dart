@@ -7,6 +7,8 @@ import 'package:industry_project/components/map_viewer.dart';
 import 'package:industry_project/components/plant_row.dart';
 import 'package:industry_project/components/statistic_card.dart';
 import 'package:industry_project/dto/work_dto.dart';
+import 'package:industry_project/views/add_work_page.dart';
+import 'package:industry_project/views/map_page.dart';
 
 class HomePage extends StatefulWidget {
   const HomePage({super.key});
@@ -20,12 +22,21 @@ class _HomePageState extends State<HomePage>
   late AnimationController _controller;
   final AppDelegate _appDelegate = AppDelegate.getInstance();
   final ValueNotifier<bool> _isLoaded = ValueNotifier<bool>(false);
-  List<WorkDto> _workPointList = [];
+  ValueNotifier<List<WorkDto>> _workPointList =
+      ValueNotifier<List<WorkDto>>([]);
 
   Future<void> _getWorkPoints() async {
-    await Future.delayed(const Duration(seconds: 1));
+    setState(() {
+      _isLoaded.value = false;
+    });
+    var oldList = _workPointList.value;
+    setState(() {
+      _workPointList = ValueNotifier<List<WorkDto>>([]);
+    });
+    await Future.delayed(const Duration(seconds: 2));
     // _workPointList = await WorkDto.fromJsonFile("works");
     setState(() {
+      _workPointList = ValueNotifier<List<WorkDto>>(oldList);
       _isLoaded.value = true;
     });
   }
@@ -34,6 +45,16 @@ class _HomePageState extends State<HomePage>
   void initState() {
     super.initState();
     _controller = AnimationController(vsync: this);
+    _appDelegate.appearanceNotifier.addListener(() {
+      setState(() {});
+    });
+    _isLoaded.addListener(() {
+      setState(() {});
+    });
+    _workPointList.addListener(() {
+      // _getWorkPoints();
+      setState(() {});
+    });
     _getWorkPoints();
   }
 
@@ -49,18 +70,27 @@ class _HomePageState extends State<HomePage>
       backgroundColor: _appDelegate.getColor("Background"),
       body: SafeArea(
           child: Padding(
-        padding: const EdgeInsets.all(16.0),
+        padding: const EdgeInsets.symmetric(horizontal: 16.0),
         child: SingleChildScrollView(
-          child: SpacedColumn(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
+          child: AutoScaleAnimatedColumn(
+            // crossAxisAlignment: CrossAxisAlignment.start,
+            items: [
               const Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  AutoText(
-                    "Hello !",
-                    fontSize: 32,
-                    fontWeight: FontWeight.bold,
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      AutoText(
+                        "Hello !",
+                        fontSize: 32,
+                        fontWeight: FontWeight.bold,
+                      ),
+                      ThemeSwitcher(
+                        style: ThemeSwitcherStyle.icons,
+                        lightIconColor: Colors.white,
+                      ),
+                    ],
                   ),
                   AutoText(
                     "You’ve got this !",
@@ -75,17 +105,27 @@ class _HomePageState extends State<HomePage>
                   SpacedColumn(
                     spacing: 8,
                     children: [
-                      const StatisticCard(
+                      StatisticCard(
                           title: "🔢 Tiles removed",
-                          child: Center(child: AutoText("YYY tiles removed"))),
+                          color: _appDelegate.getColor("Light"),
+                          child: Center(
+                              child: AutoText(
+                            "100 tiles removed",
+                            fontSize: MediaQuery.of(context).size.width * 0.038,
+                          ))),
                       StatisticCard(
                         title: "📏 m2 Greened",
                         child: Center(
                           child: RoundedContainer(
                             color: _appDelegate.getColor("Dark"),
-                            padding: 16,
+                            padding: MediaQuery.of(context).size.width * 0.037,
                             radius: 8,
-                            child: const AutoText("ZZZ"),
+                            child: AutoText(
+                              "9 000",
+                              textColor: Colors.white,
+                              fontSize:
+                                  MediaQuery.of(context).size.width * 0.038,
+                            ),
                           ),
                         ),
                       ),
@@ -132,8 +172,16 @@ class _HomePageState extends State<HomePage>
                 text: "Add new Work 🛠️",
                 shadow: CustomShadows.regular,
                 onPressed: () {
-                  print("Add new Work");
-                  //await locationFromAddress
+                  setState(() {
+                    _isLoaded.value = false;
+                  });
+                  Navigator.push(context, MaterialPageRoute(builder: (context) {
+                    return AddWorkPage(
+                      list: _workPointList,
+                    );
+                  })).then((value) {
+                    _getWorkPoints();
+                  });
                 },
               ),
               Column(
@@ -152,44 +200,45 @@ class _HomePageState extends State<HomePage>
                         height: 24,
                         textColor: Colors.grey.shade700,
                         color: _appDelegate.getColor("Grey"),
-                        onPressed: () {
-                          print("show history");
-                        },
+                        onPressed: () {},
                       )
                     ],
                   ),
                   RoundedContainer(
                     height: 400,
                     color: _appDelegate.getColor("Light"),
-                    child: Loader(
-                      value: _isLoaded,
-                      icon: Icons.map,
-                      page: _workPointList.isNotEmpty
-                          ? Stack(children: [
-                              ClipRRect(
-                                borderRadius: BorderRadius.circular(8),
-                                child: MapViewer(
-                                  workPointList: _workPointList,
-                                ),
+                    child: _workPointList.value.isNotEmpty
+                        ? Stack(children: [
+                            ClipRRect(
+                              borderRadius: BorderRadius.circular(8),
+                              child: MapViewer(
+                                workPointList: _workPointList,
                               ),
-                              Positioned(
-                                top: 8,
-                                right: 8,
-                                child: CircleButton(
-                                  icon: Icons.open_in_full,
-                                  textColor:
-                                      Colors.grey.shade700.withOpacity(.8),
-                                  color: _appDelegate
-                                      .getColor("Grey")
-                                      .withOpacity(.8),
-                                  onPressed: () {
-                                    print("Show all");
-                                  },
-                                ),
-                              )
-                            ])
-                          : const Center(child: AutoText("No works found 😓")),
-                    ),
+                            ),
+                            Positioned(
+                              top: 8,
+                              right: 8,
+                              child: CircleButton(
+                                icon: Icons.open_in_full,
+                                textColor: Colors.grey.shade700.withOpacity(.8),
+                                color: _appDelegate
+                                    .getColor("Grey")
+                                    .withOpacity(.8),
+                                onPressed: () {
+                                  Navigator.push(context,
+                                      MaterialPageRoute(builder: (context) {
+                                    return MapPage(
+                                      workPointList: _workPointList,
+                                    );
+                                  }));
+                                },
+                              ),
+                            )
+                          ])
+                        : _isLoaded.value
+                            ? const Center(child: AutoText("No works found 😓"))
+                            : const Center(
+                                child: AutoText("Map is loading...")),
                   ),
                 ],
               ),
@@ -216,7 +265,7 @@ class _HomePageState extends State<HomePage>
                     child: Loader(
                       value: _isLoaded,
                       icon: Icons.map,
-                      page: _workPointList.isNotEmpty
+                      page: _workPointList.value.isNotEmpty
                           ? ClipRRect(
                               borderRadius: BorderRadius.circular(8),
                               child: MapViewer(

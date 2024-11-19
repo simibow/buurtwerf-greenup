@@ -10,10 +10,11 @@ dependencies:
   flutter:
     sdk: flutter
 
-  components_toolbox: ^6.0.2
+  components_toolbox: ^6.0.3
   cupertino_icons: ^1.0.8
   flutter_map: ^7.0.2
   latlong2: ^0.9.1
+  geocoding: ^3.0.0
 
 
 dev_dependencies:
