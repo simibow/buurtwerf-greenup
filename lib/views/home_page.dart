@@ -1,6 +1,5 @@
 // All rights reserved
-// Monikode Mobile Solutions and Draw Your Fight
-// Created by MoniK on 2024.
+
 import 'package:components_toolbox/components_toolbox.dart';
 import 'package:flutter/material.dart';
 import 'package:industry_project/components/map_viewer.dart';
@@ -19,9 +18,12 @@ class HomePage extends StatefulWidget {
 
 class _HomePageState extends State<HomePage>
     with SingleTickerProviderStateMixin {
-  late AnimationController _controller;
   final AppDelegate _appDelegate = AppDelegate.getInstance();
+
+  /// Boolean value notifier to check if the data is loaded
   final ValueNotifier<bool> _isLoaded = ValueNotifier<bool>(false);
+
+  /// List of work points
   ValueNotifier<List<WorkDto>> _workPointList =
       ValueNotifier<List<WorkDto>>([]);
 
@@ -34,7 +36,6 @@ class _HomePageState extends State<HomePage>
       _workPointList = ValueNotifier<List<WorkDto>>([]);
     });
     await Future.delayed(const Duration(seconds: 2));
-    // _workPointList = await WorkDto.fromJsonFile("works");
     setState(() {
       _workPointList = ValueNotifier<List<WorkDto>>(oldList);
       _isLoaded.value = true;
@@ -44,24 +45,22 @@ class _HomePageState extends State<HomePage>
   @override
   void initState() {
     super.initState();
-    _controller = AnimationController(vsync: this);
+
+    /// Add listener to the appearanceNotifier to update the UI when the theme is switched
     _appDelegate.appearanceNotifier.addListener(() {
       setState(() {});
     });
+
+    /// Add listener to the isLoaded value notifier to update the map when the data is loaded
     _isLoaded.addListener(() {
       setState(() {});
     });
+
+    /// Add listener to the workPointList value notifier to update the map when the data is loaded
     _workPointList.addListener(() {
-      // _getWorkPoints();
       setState(() {});
     });
     _getWorkPoints();
-  }
-
-  @override
-  void dispose() {
-    _controller.dispose();
-    super.dispose();
   }
 
   @override
@@ -73,7 +72,6 @@ class _HomePageState extends State<HomePage>
         padding: const EdgeInsets.symmetric(horizontal: 16.0),
         child: SingleChildScrollView(
           child: AutoScaleAnimatedColumn(
-            // crossAxisAlignment: CrossAxisAlignment.start,
             items: [
               const Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -96,6 +94,7 @@ class _HomePageState extends State<HomePage>
                     "You’ve got this !",
                     fontSize: 32,
                     fontWeight: FontWeight.bold,
+                    fontFamily: "Figtree",
                   ),
                 ],
               ),

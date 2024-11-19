@@ -45,18 +45,10 @@ packages:
     dependency: "direct main"
     description:
       name: components_toolbox
-      sha256: ffbbef1802a60b9db78cb83352a8c77ef4f19239e6236e2abc68c447705b8320
+      sha256: "64bdbbddc97feffa79d44238d270c93b7684f5cfedefebd8d46f0dc78bc15708"
       url: "https://pub.dev"
     source: hosted
-    version: "6.0.3"
-  cupertino_icons:
-    dependency: "direct main"
-    description:
-      name: cupertino_icons
-      sha256: ba631d1c7f7bef6b729a622b7b752645a2d076dba9976925b8f25725a30e1ee6
-      url: "https://pub.dev"
-    source: hosted
-    version: "1.0.8"
+    version: "6.0.3+2"
   dart_earcut:
     dependency: transitive
     description:

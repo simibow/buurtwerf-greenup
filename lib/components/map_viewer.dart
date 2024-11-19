@@ -46,7 +46,7 @@ class _MapViewerState extends State<MapViewer> {
                         ));
                       },
                       child: Icon(
-                        Icons.pin_drop,
+                        Icons.location_pin,
                         size: 60,
                         color: AppDelegate.getInstance().getColor("Dark"),
                       ),
