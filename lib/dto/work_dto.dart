@@ -1,6 +1,4 @@
 // All rights reserved
-// Monikode Mobile Solutions and Draw Your Fight
-// Created by MoniK on 2024.
 
 class WorkDto {
   String address;
