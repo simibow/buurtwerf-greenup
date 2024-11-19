@@ -1,0 +1,85 @@
+import 'package:components_toolbox/components_toolbox.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_map/flutter_map.dart';
+import 'package:industry_project/dto/work_dto.dart';
+import 'package:latlong2/latlong.dart';
+
+class MapViewer extends StatefulWidget {
+  final List<WorkDto> workPointList;
+  const MapViewer({
+    super.key,
+    required this.workPointList,
+  });
+
+  @override
+  State<MapViewer> createState() => _MapViewerState();
+}
+
+class _MapViewerState extends State<MapViewer> {
+  double _zoom = 5;
+  final List<LatLng> _latLngList = [];
+  List<Marker> _markers = [];
+
+  initMarkers() async {
+    for (var i = 0; i < widget.workPointList.length; i++) {
+      _latLngList.add(LatLng(
+          widget.workPointList[i].latitude, widget.workPointList[i].longitude));
+    }
+    await Future.delayed(const Duration(seconds: 1));
+    setState(() {
+      _markers = _latLngList
+          .map((point) => Marker(
+                point: point,
+                width: 60,
+                height: 60,
+                child: Stack(
+                  children: [
+                    Icon(
+                      Icons.pin_drop,
+                      size: 60,
+                      color: AppDelegate.getInstance().getColor("Dark"),
+                    ),
+                  ],
+                ),
+              ))
+          .toList();
+    });
+  }
+
+  @override
+  void initState() {
+    initMarkers();
+    for (int i = 0; i < _latLngList.length; i++) {}
+    super.initState();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return _markers.isNotEmpty && _latLngList.isNotEmpty
+        ? FlutterMap(
+            mapController: MapController(),
+            options: MapOptions(
+              initialCenter: _latLngList.first,
+              initialCameraFit: _latLngList.length >= 2
+                  ? CameraFit.bounds(
+                      bounds: LatLngBounds.fromPoints(_latLngList))
+                  : null,
+              initialZoom: _zoom,
+              onPositionChanged: (position, hasGesture) {
+                setState(() {
+                  _zoom = position.zoom;
+                });
+              },
+            ),
+            children: [
+              TileLayer(
+                minZoom: 1,
+                maxZoom: 18,
+                urlTemplate: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
+              ),
+              MarkerLayer(markers: _markers),
+            ],
+          )
+        : const Center(child: CircularProgressIndicator());
+  }
+}
