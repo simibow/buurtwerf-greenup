@@ -159,10 +159,102 @@ class _MyVoiceCommandsState extends State<MyVoiceCommands> {
             ),
 
             const SizedBox(height: 20),
-            Text('$_numberOfTiles tiles removed in total')
+            Text('$_numberOfTiles tiles removed in total'),
+
+            ElevatedButton(
+                onPressed: () {
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(builder: (context) => const TileAdding())
+                );
+              },
+              child: Text('Open Tile game'),
+            )
           ],
         ),
       ),
+    );
+  }
+}
+
+//For testing make tile adding code
+class TileAdding extends StatefulWidget {
+  const TileAdding({super.key});
+
+  @override
+  State<TileAdding> createState() => _TileAddingState();
+}
+
+class _TileAddingState extends State<TileAdding> {
+
+  List<Widget> _tiles = []; // Populate this list with tiles after
+  var _tilesVisual = 0;
+
+  void addNew() { //Add the widget to the tree whenever pressed
+    setState(() {
+      _tiles.add(tileWidget());
+    });
+  }
+
+  void removeTile() {
+    setState(() { // With set state it also removes the tile from the UI not just list
+      if (_tiles.isNotEmpty) {
+        _tiles.removeLast();
+      }
+      else {
+        print('Add sth to the list'); //If the list is empty do nothing and print message
+      }
+      }
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        title: Text('Buurtwerf app')
+      ),
+      body: SingleChildScrollView(
+        child: Center(
+          child: Padding(padding: const EdgeInsets.all(16.0),
+          child: Column(
+            
+            children: [
+              Text('Tile incrementing', 
+                textAlign: TextAlign.center,),
+          
+              ElevatedButton(onPressed: addNew, 
+              child: 
+                Text('Add new')),
+
+              ElevatedButton(onPressed: removeTile, 
+              child: 
+                Text('Remove tile')),
+              
+              Text('Amount of tiles ${{_tiles.length}}'),
+        
+              Column(
+                  children: _tiles, // Basically display the list which technically appends widget everytime u press button so it's visible in the UI
+              ),
+            ],
+          ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class tileWidget extends StatelessWidget {
+  const tileWidget({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      color: Colors.red,
+      width: 50,
+      height: 50,
+      margin: EdgeInsets.symmetric(vertical: 5.0), 
     );
   }
 }
