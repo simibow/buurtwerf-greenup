@@ -8,6 +8,7 @@ import 'package:industry_project/components/statistic_card.dart';
 import 'package:industry_project/dto/work_dto.dart';
 import 'package:industry_project/views/add_work_page.dart';
 import 'package:industry_project/views/map_page.dart';
+import 'package:industry_project/views/ar_measurement.dart';
 
 class HomePage extends StatefulWidget {
   const HomePage({super.key});
@@ -275,6 +276,17 @@ class _HomePageState extends State<HomePage>
                               child: AutoText("No history found 😓 // TODO")),
                     ),
                   ),
+                  // temporary button to the AR measurement page
+                  ElevatedButton(
+                    onPressed: () {
+                      Navigator.push(
+                        context, 
+                        MaterialPageRoute(builder: (context) => ARMeasurement())
+                      );
+                    }, 
+                    child: const Text('AR measurement')
+                  )
+
                 ],
               )
             ],
