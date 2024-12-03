@@ -3,7 +3,7 @@ plugins {
     id "kotlin-android"
     // The Flutter Gradle Plugin must be applied after the Android and Kotlin Gradle plugins.
     id "dev.flutter.flutter-gradle-plugin"
-    id("org.jetbrains.kotlin.jvm") version "2.0.21"
+    // id("org.jetbrains.kotlin.jvm") version "2.0.21"
 }
 
 android {
@@ -44,7 +44,16 @@ dependencies {
     implementation 'com.google.ar.sceneform.ux:sceneform-ux:1.8.0'
     implementation 'com.google.ar.sceneform:core:1.8.0'
     implementation 'com.google.ar:core:1.8.0'
-    implementation "org.jetbrains.kotlin:kotlin-gradle-plugin:2.0.21"
+    implementation "org.jetbrains.kotlin:kotlin-stdlib:$kotlin_version"
+    constraints {
+        implementation("org.jetbrains.kotlin:kotlin-stdlib-jdk7:$kotlin_version") {
+        because("kotlin-stdlib-jdk7 is now a part of kotlin-stdlib, we constrain to remove duplicate classes")
+        }
+        implementation("org.jetbrains.kotlin:kotlin-stdlib-jdk8:$kotlin_version") {
+        because("kotlin-stdlib-jdk8 is now a part of kotlin-stdlib, we constrain to remove duplicate classes")
+        }
+    }
+    // implementation "org.jetbrains.kotlin:kotlin-gradle-plugin:2.0.21"
 }
 
 flutter {
