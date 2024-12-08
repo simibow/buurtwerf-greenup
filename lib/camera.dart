@@ -59,7 +59,6 @@ class _PermissionScreenState extends State<PermissionScreen> {
                 TakePictureScreen(camera: widget.cameras.first)),
       );
     } else if (status.isDenied) {
-      // Permission denied, show a message
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
             content: Text("Camera permission is required to proceed.")),
@@ -73,11 +72,32 @@ class _PermissionScreenState extends State<PermissionScreen> {
     return Scaffold(
       appBar: AppBar(title: const Text("Permission Screen")),
       body: Center(
-        child: ElevatedButton(
-          onPressed: _requestPermission,
-          child: const Text("Take a photo"),
-        ),
-      ),
+          child: Stack(
+        children: [
+          Container(
+            child: Center(
+              child: ElevatedButton(
+                onPressed: _requestPermission,
+                child: const Text("Take a photo"),
+              ),
+            ),
+          ),
+          // Container(
+          //   child: Center(
+          //       child: ElevatedButton(
+          //     onPressed: () {
+          //       // Navigate to SecondScreen when the button is pressed
+          //       Navigator.push(
+          //         context,
+          //         MaterialPageRoute(
+          //             builder: (context) => const DisplayPictureScreen()),
+          //       );
+          //     },
+          //     child: const Text('Take a photo'),
+          //   )),
+          // )
+        ],
+      )),
     );
   }
 }
@@ -90,15 +110,22 @@ Future<void> main() async {
 }
 
 class TakePictureScreen extends StatefulWidget {
-  const TakePictureScreen({
-    super.key,
-    required this.camera,
-  });
+  // const TakePictureScreen({
+  //   super.key,
+  //   required this.camera,
+  // });
+
+  // final CameraDescription camera;
+
+  // @override
+  // CameraScreen createState() => CameraScreen();
 
   final CameraDescription camera;
 
+  const TakePictureScreen({Key? key, required this.camera}) : super(key: key);
+
   @override
-  CameraScreen createState() => CameraScreen();
+  State<TakePictureScreen> createState() => CameraScreen();
 }
 
 class CameraScreen extends State<TakePictureScreen> {
@@ -108,18 +135,51 @@ class CameraScreen extends State<TakePictureScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return FutureBuilder<void>(
-      future: _initializeControllerFuture,
-      builder: (context, snapshot) {
-        if (snapshot.connectionState == ConnectionState.done) {
-          // Camera is ready; display the live camera feed
+    return Scaffold(
+      appBar: AppBar(title: const Text('Take a picture')),
+      body: FutureBuilder<void>(
+        future: _initializeControllerFuture,
+        builder: (context, snapshot) {
+          if (snapshot.connectionState == ConnectionState.done) {
+            // If the Future is complete, display the preview.
+            return CameraPreview(_controller);
+          } else {
+            return const Center(child: CircularProgressIndicator());
+          }
+        },
+      ),
+      floatingActionButton: FloatingActionButton(
+        // Provide an onPressed callback.
+        onPressed: () async {
+          // Take the Picture in a try / catch block. If anything goes wrong,
+          // catch the error.
+          try {
+            // Ensure that the camera is initialized.
+            await _initializeControllerFuture;
 
-          // return cameraPhoto;
-          return CameraPreview(_controller);
-        } else {
-          return const Center(child: CircularProgressIndicator());
-        }
-      },
+            // Attempt to take a picture and get the file `image`
+            // where it was saved.
+            final image = await _controller.takePicture();
+
+            if (!context.mounted) return;
+
+            // If the picture was taken, display it on a new screen.
+            await Navigator.of(context).push(
+              MaterialPageRoute(
+                builder: (context) => DisplayPictureScreen(
+                  // Pass the automatically generated path to
+                  // the DisplayPictureScreen widget.
+                  imagePath: image.path,
+                ),
+              ),
+            );
+          } catch (e) {
+            // If an error occurs, log the error to the console.
+            print(e);
+          }
+        },
+        child: const Icon(Icons.camera_alt),
+      ),
     );
   }
 
@@ -150,6 +210,22 @@ class CameraScreen extends State<TakePictureScreen> {
   //   // Fill this out in the next steps.
   //   return Container();
   // }
+}
+
+class DisplayPictureScreen extends StatelessWidget {
+  final String imagePath;
+
+  const DisplayPictureScreen({super.key, required this.imagePath});
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(title: const Text('Display the Picture')),
+      // The image is stored as a file on the device. Use the `Image.file`
+      // constructor with the given path to display the image.
+      body: Image.file(File(imagePath)),
+    );
+  }
 }
 
 //Permssion done
