@@ -13,8 +13,10 @@ import 'package:ar_flutter_plugin_flutterflow/datatypes/hittest_result_types.dar
 import 'package:ar_flutter_plugin_flutterflow/models/ar_node.dart';
 import 'package:ar_flutter_plugin_flutterflow/models/ar_hittest_result.dart';
 import 'package:vector_math/vector_math_64.dart';
+import 'dart:math';
 
 // based on example code from the plugin's git: https://github.com/CariusLars/ar_flutter_plugin/blob/main/example/lib/examples/objectsonplanesexample.dart
+// 3D model of avocado from: https://github.com/KhronosGroup/glTF-Sample-Assets
 
 class ARMeasurement extends StatefulWidget {
   @override
@@ -28,6 +30,7 @@ class _ARMeasurementState extends State<ARMeasurement> {
 
   List<ARNode> nodes = [];
   List<ARAnchor> anchors = [];
+  List<Vector3> anchorPositions = [];
 
   @override
   void dispose() {
@@ -52,9 +55,14 @@ class _ARMeasurementState extends State<ARMeasurement> {
             child: Row(
                 mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                 children: [
-                  ElevatedButton(
-                      onPressed: onRemoveEverything,
-                      child: Text("Remove Everything")),
+                  ElevatedButton( // Remove all anchors
+                    onPressed: onRemoveEverything,
+                    child: Text("Remove Everything")
+                  ),
+                    ElevatedButton( // Calculate the polygon area formed by the anchors
+                    onPressed: calculatePolygonArea,
+                    child: Text("Calculate Area")
+                  ),
                 ]),
           )
         ])));
@@ -89,6 +97,7 @@ class _ARMeasurementState extends State<ARMeasurement> {
       this.arAnchorManager!.removeAnchor(anchor);
     });
     anchors = [];
+    anchorPositions = [];
   }
 
   Future<void> onNodeTapped(List<String> nodes) async {
@@ -113,7 +122,14 @@ class _ARMeasurementState extends State<ARMeasurement> {
       bool? didAddAnchor = await this.arAnchorManager!.addAnchor(newAnchor);
       if (didAddAnchor!) {
         this.anchors.add(newAnchor);
-        // Add note to anchor
+
+        Vector3 position = Vector3(
+            singleHitTestResult.worldTransform[12],
+            0.0, // singleHitTestResult.worldTransform[13], Set Y to 0.0 for a flat plane
+            singleHitTestResult.worldTransform[14]);
+        anchorPositions.add(position);
+
+        // Add node to anchor
         var newNode = ARNode(
             type: NodeType.webGLB,
             uri:
@@ -145,5 +161,30 @@ class _ARMeasurementState extends State<ARMeasurement> {
         this.nodes.add(newNode);
       }*/
     }
+  }
+  // Calculate polygon area
+  void calculatePolygonArea() {
+    if (anchorPositions.length < 3) {
+      print("At least 3 points are needed to calculate the area!");
+      return;
+    }
+    print("Anchor positions:");
+    for (var pos in anchorPositions) {
+      print("x: ${pos.x}, z: ${pos.z}");
+    }
+    double area = _calculateShoelaceArea(anchorPositions);
+    print("Polygon Area: $area square units");
+  }
+  double _calculateShoelaceArea(List<Vector3> points) {
+    double sum1 = 0.0;
+    double sum2 = 0.0;
+    for (int i=0; i < points.length; i++) {
+      Vector3 current = points[i];
+      Vector3 next = points[(i+1) % points.length]; // Wrap to the first point
+
+      sum1 += current.x * next.z; // Use x and z for a flat plane
+      sum2 += current.z * next.x;
+    }
+    return (sum1 - sum2).abs() * 0.5;
   }
 }
