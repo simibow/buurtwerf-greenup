@@ -24,13 +24,13 @@ class ARMeasurement extends StatefulWidget {
 }
 
 class _ARMeasurementState extends State<ARMeasurement> {
-  late ARSessionManager arSessionManager;
-  late ARObjectManager arObjectManager;
-  ARAnchorManager? arAnchorManager;
+  late ARSessionManager arSessionManager; // handles tracking, session configuration, and ARView interactions
+  late ARObjectManager arObjectManager; // handles AR objects like 3D models
+  ARAnchorManager? arAnchorManager; // handles anchors in the AR scene
 
-  List<ARNode> nodes = [];
-  List<ARAnchor> anchors = [];
-  List<Vector3> anchorPositions = [];
+  List<ARNode> nodes = []; // to store 3D objects in the AR scene
+  List<ARAnchor> anchors = []; // to store the anchors (reference points) in the AR scene
+  List<Vector3> anchorPositions = []; // to store the positions of the anchors in the AR scene
 
   @override
   void dispose() {
@@ -46,9 +46,9 @@ class _ARMeasurementState extends State<ARMeasurement> {
         ),
         body: Container(
             child: Stack(children: [
-          ARView(
+          ARView( // widget to render the AR scene
             onARViewCreated: onARViewCreated,
-            planeDetectionConfig: PlaneDetectionConfig.horizontalAndVertical,
+            planeDetectionConfig: PlaneDetectionConfig.horizontalAndVertical, // enables detection of both horizontal and vertical planes
           ),
           Align(
             alignment: FractionalOffset.bottomCenter,
@@ -68,6 +68,7 @@ class _ARMeasurementState extends State<ARMeasurement> {
         ])));
   }
 
+  // Initialize the ARSessionManager, ARObjectManager and ARAnchorManager
   void onARViewCreated(
     ARSessionManager arSessionManager,
     ARObjectManager arObjectManager,
@@ -79,16 +80,17 @@ class _ARMeasurementState extends State<ARMeasurement> {
 
     this.arSessionManager.onInitialize(
           showFeaturePoints: false,
-          showPlanes: true,
-          customPlaneTexturePath: "Images/triangle.png",
+          showPlanes: true, //  highlight the detected planes in the AR scene
+          customPlaneTexturePath: "Images/triangle.png", //  display a custom texture on detected planes; photo not available
           showWorldOrigin: true,
         );
     this.arObjectManager!.onInitialize();
 
-    this.arSessionManager.onPlaneOrPointTap = onPlaneOrPointTapped;
-    this.arObjectManager!.onNodeTap = onNodeTapped;
+    this.arSessionManager.onPlaneOrPointTap = onPlaneOrPointTapped; // handle taps on detected planes or points
+    this.arObjectManager!.onNodeTap = onNodeTapped; // handle taps on 3D models
   }
 
+  // Remove all anchors and nodes from the AR scene
   Future<void> onRemoveEverything() async {
     /*nodes.forEach((node) {
       this.arObjectManager.removeNode(node);
@@ -100,6 +102,7 @@ class _ARMeasurementState extends State<ARMeasurement> {
     anchorPositions = [];
   }
 
+  // Print the number of nodes tapped in the AR scene; not significant for the rest of the code
   Future<void> onNodeTapped(List<String> nodes) async {
     var number = nodes.length;
     print("Tapped $number node(s)");
@@ -114,18 +117,22 @@ class _ARMeasurementState extends State<ARMeasurement> {
 
   Future<void> onPlaneOrPointTapped(
       List<ARHitTestResult> hitTestResults) async {
+    // Filter hitTestResults to find the first plane result
     var singleHitTestResult = hitTestResults.firstWhere(
         (hitTestResult) => hitTestResult.type == ARHitTestResultType.plane);
+    // Ensure that nodes are placed only on detected planes
     if (singleHitTestResult != null) {
+      // Create a new anchor
       var newAnchor =
           ARPlaneAnchor(transformation: singleHitTestResult.worldTransform);
       bool? didAddAnchor = await this.arAnchorManager!.addAnchor(newAnchor);
       if (didAddAnchor!) {
         this.anchors.add(newAnchor);
 
+        // Fetch the position of the anchor
         Vector3 position = Vector3(
             singleHitTestResult.worldTransform[12],
-            0.0, // singleHitTestResult.worldTransform[13], Set Y to 0.0 for a flat plane
+            0.0, // Set Y to 0.0 for a flat plane
             singleHitTestResult.worldTransform[14]);
         anchorPositions.add(position);
 
@@ -136,9 +143,9 @@ class _ARMeasurementState extends State<ARMeasurement> {
                 // "package:industry_project/assets/heart_emoji.glb",
                 // "https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/Avocado/glTF-Binary/Avocado.glb",
                 "https://raw.githubusercontent.com/KhronosGroup/glTF-Sample-Assets/main/Models/Avocado/glTF-Binary/Avocado.glb",
-            scale: Vector3(0.2, 0.2, 0.2),
-            position: Vector3(0.0, 0.0, 0.0),
-            rotation: Vector4(1.0, 0.0, 0.0, 0.0));
+            scale: Vector3(0.4, 0.4, 0.4), // 3D model scale
+            position: Vector3(0.0, 0.0, 0.0), // 3D model position
+            rotation: Vector4(1.0, 0.0, 0.0, 0.0)); // 3D model rotation
         bool? didAddNodeToAnchor =
             await this.arObjectManager!.addNode(newNode, planeAnchor: newAnchor);
         if (didAddNodeToAnchor!) {
@@ -175,6 +182,9 @@ class _ARMeasurementState extends State<ARMeasurement> {
     double area = _calculateShoelaceArea(anchorPositions);
     print("Polygon Area: $area square units");
   }
+  // Calculate the area of a polygon using the Shoelace formula
+  // theorem: https://www.theoremoftheday.org/GeometryAndTrigonometry/Shoelace/TotDShoelace.pdf 
+  // formula usage in code: https://rosettacode.org/wiki/Shoelace_formula_for_polygonal_area 
   double _calculateShoelaceArea(List<Vector3> points) {
     double sum1 = 0.0;
     double sum2 = 0.0;
