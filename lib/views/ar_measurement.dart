@@ -12,8 +12,9 @@ import 'package:ar_flutter_plugin_flutterflow/datatypes/node_types.dart';
 import 'package:ar_flutter_plugin_flutterflow/datatypes/hittest_result_types.dart';
 import 'package:ar_flutter_plugin_flutterflow/models/ar_node.dart';
 import 'package:ar_flutter_plugin_flutterflow/models/ar_hittest_result.dart';
-import 'package:vector_math/vector_math_64.dart';
-import 'dart:math';
+import 'package:vector_math/vector_math_64.dart' as vector;
+// import 'home_page.dart';
+// import 'dart:math';
 
 // based on example code from the plugin's git: https://github.com/CariusLars/ar_flutter_plugin/blob/main/example/lib/examples/objectsonplanesexample.dart
 // 3D model of avocado from: https://github.com/KhronosGroup/glTF-Sample-Assets
@@ -30,12 +31,20 @@ class _ARMeasurementState extends State<ARMeasurement> {
 
   List<ARNode> nodes = []; // to store 3D objects in the AR scene
   List<ARAnchor> anchors = []; // to store the anchors (reference points) in the AR scene
-  List<Vector3> anchorPositions = []; // to store the positions of the anchors in the AR scene
+  List<vector.Vector3> anchorPositions = []; // to store the positions of the anchors in the AR scene
 
   @override
   void dispose() {
     super.dispose();
     arSessionManager.dispose();
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      showInstructionsDialog(context); // display a modal with instructions
+    });
   }
 
   @override
@@ -66,6 +75,145 @@ class _ARMeasurementState extends State<ARMeasurement> {
                 ]),
           )
         ])));
+  }
+
+  // Modal for confirming the measured area
+  // based on: https://www.educative.io/answers/how-to-use-modal-in-flutter 
+  showModalDialog(BuildContext context, double area){
+    showDialog(
+      context: context,
+      builder: (BuildContext context) {
+        return Dialog(
+          shape: RoundedRectangleBorder(
+            borderRadius:BorderRadius.circular(20.0)),
+            child: Container(
+            constraints: BoxConstraints(maxHeight: 200),
+            child: Center(
+              child: Padding(
+                padding: const EdgeInsets.all(12.0),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.center, // center horizontally
+                  mainAxisAlignment: MainAxisAlignment.center, // center vertically
+                  mainAxisSize: MainAxisSize.min, // take only the necessary height
+                  children: [
+                    RichText(
+                      textAlign: TextAlign.center,
+                      text: const TextSpan(
+                        text:"Area measurement",
+                        style: TextStyle(
+                          fontWeight: FontWeight.w400,
+                          fontSize: 16,
+                          color: Colors.black,
+                          wordSpacing: 1
+                        )
+                      ),
+                    ),
+                    const SizedBox(height: 20),
+                    Text('${area.toStringAsFixed(3)} m\u00b2',
+                      style: const TextStyle(
+                        fontWeight: FontWeight.w800,
+                        fontSize: 32,
+                        color: Color.fromRGBO(3, 138, 34, 1.0),
+                        wordSpacing: 1
+                      )
+                    ),
+                    const SizedBox(height: 20),
+                    SizedBox(
+                      width: double.infinity, // expand the button to take the full width
+                      child: TextButton(
+                        onPressed: () {
+                          // UNCOMMENT AND CHANGE NAVIGATOR TO OPEN THE 'ADD WORK' PAGE
+                                    
+                          // Navigator.push(
+                          //   context, 
+                          //   MaterialPageRoute(builder: (context) => const HomePage())
+                          // );
+                          Navigator.of(context).pop(); // Close the modal
+                        }, 
+                        style: ButtonStyle(
+                          backgroundColor: WidgetStateProperty.all(const Color.fromRGBO(4, 187, 47, 1.0)),
+                          foregroundColor: WidgetStateProperty.all(Colors.black),
+                          textStyle: WidgetStateProperty.all(
+                            const TextStyle(
+                              color: Colors.black, 
+                              fontSize: 16, 
+                            ),
+                          ),
+                        ),
+                        child: const Text('Confirm'),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        );
+    });
+  }
+
+  showInstructionsDialog(BuildContext context){
+    showDialog(
+      context: context,
+      builder: (BuildContext context) {
+        return Dialog(
+          shape: RoundedRectangleBorder(
+            borderRadius:BorderRadius.circular(20.0)),
+            child: Container(
+            constraints: BoxConstraints(maxHeight: 200),
+            child: Center(
+              child: Padding(
+                padding: const EdgeInsets.all(12.0),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.center, // center horizontally
+                  mainAxisAlignment: MainAxisAlignment.center, // center vertically
+                  mainAxisSize: MainAxisSize.min, // take only the necessary height
+                  children: [
+                    RichText(
+                      textAlign: TextAlign.center,
+                      text: const TextSpan(
+                        text:"Outline the area by placing points. Put the points in clockwise or counterclockwise direction.",
+                        style: TextStyle(
+                          fontWeight: FontWeight.w400,
+                          fontSize: 16,
+                          color: Colors.black,
+                          wordSpacing: 1
+                        )
+                      ),
+                    ),
+                    const SizedBox(height: 20),
+                    SizedBox(
+                      width: double.infinity, // expand the button to take the full width
+                      child: TextButton(
+                        onPressed: () {
+                          // UNCOMMENT AND CHANGE NAVIGATOR TO OPEN THE 'ADD WORK' PAGE
+                                    
+                          // Navigator.push(
+                          //   context, 
+                          //   MaterialPageRoute(builder: (context) => const HomePage())
+                          // );
+                          Navigator.of(context).pop(); // Close the modal
+                        }, 
+                        style: ButtonStyle(
+                          backgroundColor: WidgetStateProperty.all(const Color.fromRGBO(4, 187, 47, 1.0)),
+                          foregroundColor: WidgetStateProperty.all(Colors.black),
+                          textStyle: WidgetStateProperty.all(
+                            const TextStyle(
+                              color: Colors.black, 
+                              fontSize: 16, 
+                            ),
+                          ),
+                        ),
+                        child: const Text('Confirm'),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        );
+    });
   }
 
   // Initialize the ARSessionManager, ARObjectManager and ARAnchorManager
@@ -130,7 +278,7 @@ class _ARMeasurementState extends State<ARMeasurement> {
         this.anchors.add(newAnchor);
 
         // Fetch the position of the anchor
-        Vector3 position = Vector3(
+        vector.Vector3 position = vector.Vector3(
             singleHitTestResult.worldTransform[12],
             0.0, // Set Y to 0.0 for a flat plane
             singleHitTestResult.worldTransform[14]);
@@ -143,9 +291,9 @@ class _ARMeasurementState extends State<ARMeasurement> {
                 // "package:industry_project/assets/heart_emoji.glb",
                 // "https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/Avocado/glTF-Binary/Avocado.glb",
                 "https://raw.githubusercontent.com/KhronosGroup/glTF-Sample-Assets/main/Models/Avocado/glTF-Binary/Avocado.glb",
-            scale: Vector3(0.4, 0.4, 0.4), // 3D model scale
-            position: Vector3(0.0, 0.0, 0.0), // 3D model position
-            rotation: Vector4(1.0, 0.0, 0.0, 0.0)); // 3D model rotation
+            scale: vector.Vector3(1.0, 1.0, 1.0), // 3D model scale
+            position: vector.Vector3(0.0, 0.0, 0.0), // 3D model position
+            rotation: vector.Vector4(1.0, 0.0, 0.0, 0.0)); // 3D model rotation
         bool? didAddNodeToAnchor =
             await this.arObjectManager!.addNode(newNode, planeAnchor: newAnchor);
         if (didAddNodeToAnchor!) {
@@ -179,18 +327,21 @@ class _ARMeasurementState extends State<ARMeasurement> {
     for (var pos in anchorPositions) {
       print("x: ${pos.x}, z: ${pos.z}");
     }
+    // calculate the area
     double area = _calculateShoelaceArea(anchorPositions);
     print("Polygon Area: $area square units");
+    // open the modal for displaying the area
+    showModalDialog(context, area);
   }
   // Calculate the area of a polygon using the Shoelace formula
   // theorem: https://www.theoremoftheday.org/GeometryAndTrigonometry/Shoelace/TotDShoelace.pdf 
   // formula usage in code: https://rosettacode.org/wiki/Shoelace_formula_for_polygonal_area 
-  double _calculateShoelaceArea(List<Vector3> points) {
+  double _calculateShoelaceArea(List<vector.Vector3> points) {
     double sum1 = 0.0;
     double sum2 = 0.0;
     for (int i=0; i < points.length; i++) {
-      Vector3 current = points[i];
-      Vector3 next = points[(i+1) % points.length]; // Wrap to the first point
+      vector.Vector3 current = points[i];
+      vector.Vector3 next = points[(i+1) % points.length]; // Wrap to the first point
 
       sum1 += current.x * next.z; // Use x and z for a flat plane
       sum2 += current.z * next.x;
