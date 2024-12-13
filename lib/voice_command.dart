@@ -16,8 +16,10 @@ class MyVoiceCommands extends StatefulWidget {
 class _MyVoiceCommandsState extends State<MyVoiceCommands> {
 
   late SpeechToText _speech;
-  var _text = "Press the button to start listening"; // For testing include the text which will change based on input. This package doesn't allow for continous speech.
+  var _text = "Press start to begin the measurement"; // For testing include the text which will change based on input. This package doesn't allow for continous speech.
   bool _isListening = false; // By default, when button pressed start listening (changes the button content)
+  // bool _isRegistering = false; // False until the user indicates otherwise by pressing the button
+  // List<Map<String, dynamic>> _locations = []; // List to store tile data for each location
 
 // Tile related variables 
   int _numberOfTiles = 0; // This amount will be incremented
@@ -41,6 +43,35 @@ class _MyVoiceCommandsState extends State<MyVoiceCommands> {
     }
   }
 
+// // Function to start the full process at each location and assign the spoken data only to that location. Helps with data separation. 
+
+//   void startCollectingPatioData() async {
+//     if (_isRegistering) return;
+//     print("Started collecting patio data...");
+
+//     setState(() {
+//       _isRegistering = true;
+//       _numberOfTiles = 0;
+//       _locations.add({'tiles': 0, 'status': 'In Progress'});
+//     });
+//     _listen;
+//   }
+
+// // Stop the full process - you finished at the spot and all the tile data gets assigned to that one location.
+//   void stopCollectingPatioData() async {
+//     if (!_isRegistering) return;
+//       print("Stopped collecting patio data...");
+
+    
+//     setState(() {
+//       _isRegistering = false;
+//       _locations.last['tiles'] = _numberOfTiles;
+//       _locations.last['status'] = 'Completed';
+//       _speech.stop(); // Stop listening
+//     });
+
+//   }
+
 // Function that actually listens for speech
   void _listen() async {
     if (!_isListening) {   // Check if it's not currently listening
@@ -61,7 +92,7 @@ class _MyVoiceCommandsState extends State<MyVoiceCommands> {
             // Check if it's a final result, meaning the user has finished speaking
             if (result.finalResult) {
               _detectNumber(result.recognizedWords); // Pass the speech to the function to detect number
-              _text = "Press the button to start speaking"; // Revert it back to the hint text
+              _text = "Press start to begin the measurement"; // Revert it back to the hint text
               _isListening = false;
             }
           },
@@ -70,7 +101,7 @@ class _MyVoiceCommandsState extends State<MyVoiceCommands> {
     } else {
       setState(() {
         _isListening = false; // Stop listening when button is pressed again
-        _text = "Press the button to start speaking"; // Revert it back to the hint text
+        _text = "Press start to begin the measurement"; // Revert it back to the hint text
       });
       _speech.stop(); // Stop the listening session
     }
@@ -138,123 +169,178 @@ class _MyVoiceCommandsState extends State<MyVoiceCommands> {
 // Simple UI with the speech displayed, and button to initalize it. To be replaced with regular app UI
   @override
   Widget build(BuildContext context) {
+    
     return Scaffold(
+      extendBodyBehindAppBar: true, // Add background to the appbar too
       appBar: AppBar(
-        title: const Text('Buurtwerf Appq'),
-      ),
-      body: Padding(
-        padding: const EdgeInsets.all(16.0),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Text(
-              _text,
-              style: const TextStyle(fontSize: 24),
-              textAlign: TextAlign.center,
-            ),
-            const SizedBox(height: 20),
-            ElevatedButton(
-              onPressed: _listen,
-              child: Text(_isListening ? 'Stop Listening' : 'Start Listening'),
-            ),
+        title: const Text('Voice Input',
+          style: TextStyle(
+            fontWeight: FontWeight.bold),),
+          centerTitle: true,
+          backgroundColor: Colors.transparent,
 
-            const SizedBox(height: 20),
-            Text('$_numberOfTiles tiles removed in total'),
-
-            ElevatedButton(
-                onPressed: () {
-                Navigator.push(
-                  context,
-                  MaterialPageRoute(builder: (context) => const TileAdding())
-                );
-              },
-              child: Text('Open Tile game'),
-            )
-          ],
+        leading: IconButton(
+          icon: const Icon(Icons.arrow_back_ios, color: Colors.black),
+          onPressed: null, 
         ),
       ),
-    );
-  }
-}
-
-//For testing make tile adding code
-class TileAdding extends StatefulWidget {
-  const TileAdding({super.key});
-
-  @override
-  State<TileAdding> createState() => _TileAddingState();
-}
-
-class _TileAddingState extends State<TileAdding> {
-
-  List<Widget> _tiles = []; // Populate this list with tiles after
-  var _tilesVisual = 0;
-
-  void addNew() { //Add the widget to the tree whenever pressed
-    setState(() {
-      _tiles.add(tileWidget());
-    });
-  }
-
-  void removeTile() {
-    setState(() { // With set state it also removes the tile from the UI not just list
-      if (_tiles.isNotEmpty) {
-        _tiles.removeLast();
-      }
-      else {
-        print('Add sth to the list'); //If the list is empty do nothing and print message
-      }
-      }
-    );
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(
-        title: Text('Buurtwerf app')
-      ),
-      body: SingleChildScrollView(
-        child: Center(
-          child: Padding(padding: const EdgeInsets.all(16.0),
+      
+      body: Container(
+        decoration: BoxDecoration(
+          gradient: LinearGradient(
+            colors: [
+              Color(0xFFFCFFFD), // Light greenish-white
+              Color(0xFF9EBFA3), // Green
+            ],
+            begin: Alignment.topCenter, // Gradient starts at the top
+            end: Alignment.bottomCenter, // Gradient ends at the bottom
+          ),
+        ),
+        child: Padding(
+          padding: const EdgeInsets.all(16.0),
           child: Column(
-            
+            mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              Text('Tile incrementing', 
-                textAlign: TextAlign.center,),
-          
-              ElevatedButton(onPressed: addNew, 
-              child: 
-                Text('Add new')),
-
-              ElevatedButton(onPressed: removeTile, 
-              child: 
-                Text('Remove tile')),
-              
-              Text('Amount of tiles ${{_tiles.length}}'),
-        
-              Column(
-                  children: _tiles, // Basically display the list which technically appends widget everytime u press button so it's visible in the UI
+              Text('Stevenstraat 23',
+              style: TextStyle(color: darkGreen,
+              ),),
+              Text(
+                _text,
+                style: const TextStyle(fontSize: 24),
+                textAlign: TextAlign.center,
               ),
+              // ElevatedButton(onPressed: startCollectingPatioData,
+              //   child: 
+              //   Text('Start at the location')),
+        
+              // ElevatedButton(onPressed: stopCollectingPatioData,
+              //   child: 
+              //   Text('Stop at the location')),
+        
+              const SizedBox(height: 20),
+              ElevatedButton(
+                onPressed: _listen,
+                child: Text(_isListening ? 'STOP' : 'START',
+                style: TextStyle(
+                  fontWeight: FontWeight.bold,
+                  color: Colors.white,
+                  
+                ),),
+                style: ElevatedButton.styleFrom(
+                  shape: CircleBorder(),
+                  padding: EdgeInsets.all(30.0),
+                  elevation: 5.0,
+                  backgroundColor: darkGreen,
+                ),
+              ),
+        
+              const SizedBox(height: 20),
+              Text('$_numberOfTiles'),
+              Text('tiles removed in total'),
+
+              const SizedBox(height: 120),
+
+              Text('Are you done with this plot?',
+                style: TextStyle(
+                  fontWeight: FontWeight.bold,
+                  fontSize: 20,
+                ),),
+              Padding(
+                padding: const EdgeInsets.only(right:25.0, left: 25.0, bottom: 25.0),
+                
+                child: Text('WARNING! You will be redirected to the input page.',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    
+                  ),),
+              ),
+              ElevatedButton(onPressed: null, child: Text('FINISH'))
             ],
           ),
-          ),
         ),
       ),
     );
   }
 }
 
-class tileWidget extends StatelessWidget {
-  const tileWidget({super.key});
+// //For testing make tile adding code
+// class TileAdding extends StatefulWidget {
+//   const TileAdding({super.key});
 
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      color: Colors.red,
-      width: 50,
-      height: 50,
-      margin: EdgeInsets.symmetric(vertical: 5.0), 
-    );
-  }
-}
+//   @override
+//   State<TileAdding> createState() => _TileAddingState();
+// }
+
+// class _TileAddingState extends State<TileAdding> {
+
+//   List<Widget> _tiles = []; // Populate this list with tiles after
+//   var _tilesVisual = 0;
+
+//   void addNew() { //Add the widget to the tree whenever pressed
+//     setState(() {
+//       _tiles.add(tileWidget());
+//     });
+//   }
+
+//   void removeTile() {
+//     setState(() { // With set state it also removes the tile from the UI not just list
+//       if (_tiles.isNotEmpty) {
+//         _tiles.removeLast();
+//       }
+//       else {
+//         print('Add sth to the list'); //If the list is empty do nothing and print message
+//       }
+//       }
+//     );
+//   }
+
+//   @override
+//   Widget build(BuildContext context) {
+//     return Scaffold(
+//       appBar: AppBar(
+//         title: Text('Buurtwerf app')
+//       ),
+//       body: SingleChildScrollView(
+//         child: Center(
+//           child: Padding(padding: const EdgeInsets.all(16.0),
+//           child: Column(
+            
+//             children: [
+//               Text('Tile incrementing', 
+//                 textAlign: TextAlign.center,),
+          
+//               ElevatedButton(onPressed: addNew, 
+//               child: 
+//                 Text('Add new')),
+
+//               ElevatedButton(onPressed: removeTile, 
+//               child: 
+//                 Text('Remove tile')),
+              
+//               Text('Amount of tiles ${{_tiles.length}}'),
+        
+//               Column(
+//                   children: _tiles, // Basically display the list which technically appends widget everytime u press button so it's visible in the UI
+//               ),
+//             ],
+//           ),
+//           ),
+//         ),
+//       ),
+//     );
+//   }
+// }
+
+// class tileWidget extends StatelessWidget {
+//   const tileWidget({super.key});
+
+//   @override
+//   Widget build(BuildContext context) {
+//     return Container(
+//       color: Colors.red,
+//       width: 50,
+//       height: 50,
+//       margin: EdgeInsets.symmetric(vertical: 5.0), 
+//     );
+//   }
+// }
