@@ -3,6 +3,7 @@ import 'main.dart';
 import 'dart:async';
 import 'package:speech_to_text/speech_to_text.dart';
 import 'package:permission_handler/permission_handler.dart';
+import 'wave_animation.dart';
 
 // The feature which allows the user to say out loud the number of tiles removed and increment the number automatically.
 
@@ -17,7 +18,7 @@ class _MyVoiceCommandsState extends State<MyVoiceCommands> {
 
   late SpeechToText _speech;
   var _text = "Press start to begin the measurement"; // For testing include the text which will change based on input. This package doesn't allow for continous speech.
-  bool _isListening = false; // By default, when button pressed start listening (changes the button content)
+  bool _isListening = false; // By default, when button pressed start listening (changes the button content), starts the animation
   // bool _isRegistering = false; // False until the user indicates otherwise by pressing the button
   // List<Map<String, dynamic>> _locations = []; // List to store tile data for each location
 
@@ -237,7 +238,7 @@ class _MyVoiceCommandsState extends State<MyVoiceCommands> {
                 const SizedBox(height: 20),
 
                 Container(
-                  margin: EdgeInsets.only(top: 10.0, bottom: 100.0),
+                  margin: EdgeInsets.only(top: 10.0, bottom: 60.0),
                   child: ElevatedButton(
                     onPressed: _listen,
                     child: Text(_isListening ? 'STOP' : 'START',
@@ -254,6 +255,12 @@ class _MyVoiceCommandsState extends State<MyVoiceCommands> {
                       backgroundColor: darkGreen,
                     ),
                   ),
+                ),
+
+                Container(
+                  height: 100,
+                  alignment: Alignment.center,
+                  child: SpeechVisualizer(isPlaying: _isListening), // The bars work only when the microphone is listening for speech
                 ),
           
                 Container(
