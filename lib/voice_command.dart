@@ -92,7 +92,7 @@ class _MyVoiceCommandsState extends State<MyVoiceCommands> {
             // Check if it's a final result, meaning the user has finished speaking
             if (result.finalResult) {
               _detectNumber(result.recognizedWords); // Pass the speech to the function to detect number
-              _text = "Press start to begin the measurement"; // Revert it back to the hint text
+              _text = "Press start to continue"; // Revert it back to the hint text
               _isListening = false;
             }
           },
@@ -185,77 +185,144 @@ class _MyVoiceCommandsState extends State<MyVoiceCommands> {
         ),
       ),
       
-      body: Container(
-        decoration: BoxDecoration(
-          gradient: LinearGradient(
-            colors: [
-              Color(0xFFFCFFFD), // Light greenish-white
-              Color(0xFF9EBFA3), // Green
-            ],
-            begin: Alignment.topCenter, // Gradient starts at the top
-            end: Alignment.bottomCenter, // Gradient ends at the bottom
+      body: SingleChildScrollView(
+        child: Container(
+          
+          decoration: BoxDecoration(
+            gradient: LinearGradient(
+              colors: [
+                Color(0xFFFCFFFD), // Light greenish-white
+                Color(0xFF9EBFA3), // Green
+              ],
+              begin: Alignment.topCenter, // Gradient starts at the top
+              end: Alignment.bottomCenter, // Gradient ends at the bottom
+            ),
           ),
-        ),
-        child: Padding(
-          padding: const EdgeInsets.all(16.0),
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Text('Stevenstraat 23',
-              style: TextStyle(color: darkGreen,
-              ),),
-              Text(
-                _text,
-                style: const TextStyle(fontSize: 24),
-                textAlign: TextAlign.center,
-              ),
-              // ElevatedButton(onPressed: startCollectingPatioData,
-              //   child: 
-              //   Text('Start at the location')),
+          child: Padding(
+            padding: const EdgeInsets.all(16.0),
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+               const SizedBox(height: kToolbarHeight), // Ensures spacing below the AppBar
         
-              // ElevatedButton(onPressed: stopCollectingPatioData,
-              //   child: 
-              //   Text('Stop at the location')),
+                Text(
+                  'Stevenstraat 23',
+                    style: TextStyle(color: darkGreen,
+                    fontSize: 18,
+                    fontWeight: FontWeight.bold,
+            
+                    ),),
+                              
+                const SizedBox(height:70),
         
-              const SizedBox(height: 20),
-              ElevatedButton(
-                onPressed: _listen,
-                child: Text(_isListening ? 'STOP' : 'START',
-                style: TextStyle(
-                  fontWeight: FontWeight.bold,
-                  color: Colors.white,
-                  
-                ),),
-                style: ElevatedButton.styleFrom(
-                  shape: CircleBorder(),
-                  padding: EdgeInsets.all(30.0),
-                  elevation: 5.0,
-                  backgroundColor: darkGreen,
+                Container( //Container ensures that different amount of text doesn't resize the screen
+                  height: 100,
+                  child: Text(
+                    _text,
+                    style: const TextStyle(
+                      fontSize: 28, 
+                      fontWeight: FontWeight.w700),
+                    textAlign: TextAlign.center,
+                  ),
                 ),
-              ),
+
+                // ElevatedButton(onPressed: startCollectingPatioData,
+                //   child: 
+                //   Text('Start at the location')),
+          
+                // ElevatedButton(onPressed: stopCollectingPatioData,
+                //   child: 
+                //   Text('Stop at the location')),
+          
+                const SizedBox(height: 20),
+
+                Container(
+                  margin: EdgeInsets.only(top: 10.0, bottom: 100.0),
+                  child: ElevatedButton(
+                    onPressed: _listen,
+                    child: Text(_isListening ? 'STOP' : 'START',
+                    style: TextStyle(
+                      fontWeight: FontWeight.bold,
+                      color: Colors.white,
+                      fontSize: 20,
+                      
+                    ),),
+                    style: ElevatedButton.styleFrom(
+                      shape: CircleBorder(),
+                      padding: EdgeInsets.all(40.0),
+                      elevation: 5.0,
+                      backgroundColor: darkGreen,
+                    ),
+                  ),
+                ),
+          
+                Container(
+                  alignment: Alignment.centerLeft, // Align the text to the left (whole content is centered so this has to be forced this way)
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        '$_numberOfTiles', 
+                          style: TextStyle(
+                            color: Colors.white,
+                            fontSize: 40,
+                            fontWeight: FontWeight.bold
+                          ),),
+                      
+                      Text(
+                        'tiles removed',
+                          style: TextStyle(
+                            fontSize: 20,
+                            fontWeight: FontWeight.bold
+                          ),),
+                    ],
+                  ),
+                ),
+            
+                const SizedBox(height: 50),
         
-              const SizedBox(height: 20),
-              Text('$_numberOfTiles'),
-              Text('tiles removed in total'),
+                Text(
+                  'Are you done with this plot?',
+                    style: TextStyle(
+                      fontSize: 20,
+                    ),),
 
-              const SizedBox(height: 120),
+                Padding(
+                  padding: const EdgeInsets.only(right:25.0, left: 25.0, bottom: 25.0),
+                  
+                  child: Text(
+                    'WARNING! You will be redirected to the input page.',
+                      textAlign: TextAlign.center,
+                      style: TextStyle(
+                                              fontWeight: FontWeight.bold,
 
-              Text('Are you done with this plot?',
-                style: TextStyle(
-                  fontWeight: FontWeight.bold,
-                  fontSize: 20,
-                ),),
-              Padding(
-                padding: const EdgeInsets.only(right:25.0, left: 25.0, bottom: 25.0),
-                
-                child: Text('WARNING! You will be redirected to the input page.',
-                  textAlign: TextAlign.center,
-                  style: TextStyle(
-                    
-                  ),),
-              ),
-              ElevatedButton(onPressed: null, child: Text('FINISH'))
-            ],
+                      ),
+                      ),
+                  ),
+
+                ElevatedButton(
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: Colors.white,
+                    elevation: 5.0,
+                    padding: EdgeInsets.all(10.0),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(10.0), 
+                    ),
+                    minimumSize: Size(100, 50)
+                  ),
+
+                  onPressed: null,
+
+                  child: Text(
+                    'FINISH',
+                      style: TextStyle(
+                        color: darkGreen,
+                        fontWeight:FontWeight.bold,
+                      ),
+                    )
+                )
+              ],
+            ),
           ),
         ),
       ),
