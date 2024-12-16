@@ -24,6 +24,7 @@ class _MyVoiceCommandsState extends State<MyVoiceCommands> {
 
 // Tile related variables 
   int _numberOfTiles = 0; // This amount will be incremented
+  int _finalNumberOfTiles = 0; // Final amount to send the data to the manual type in after
 
   @override
   void initState() {
@@ -167,18 +168,28 @@ class _MyVoiceCommandsState extends State<MyVoiceCommands> {
   }
 }
 
+// Function that stores the final value to be later retrieved in the manual type in page and resets current to 0
+void _doneWithPlot() {
+  setState(() {
+  _finalNumberOfTiles = _numberOfTiles; // Store it in another variable
+  _numberOfTiles = 0; // Reset this one
+  });
+  
+  print('Final terrace data stored: $_finalNumberOfTiles'); 
+  print('Data reset. Ready for new collection.');
+}
+
 // Simple UI with the speech displayed, and button to initalize it. To be replaced with regular app UI
   @override
   Widget build(BuildContext context) {
     
     return Scaffold(
-      extendBodyBehindAppBar: true, // Add background to the appbar too
       appBar: AppBar(
         title: const Text('Voice Input',
           style: TextStyle(
             fontWeight: FontWeight.bold),),
           centerTitle: true,
-          backgroundColor: Colors.transparent,
+          backgroundColor: Colors.white,
 
         leading: IconButton(
           icon: const Icon(Icons.arrow_back_ios, color: Colors.black),
@@ -204,7 +215,6 @@ class _MyVoiceCommandsState extends State<MyVoiceCommands> {
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-               const SizedBox(height: kToolbarHeight), // Ensures spacing below the AppBar
         
                 Text(
                   'Stevenstraat 23',
@@ -318,7 +328,7 @@ class _MyVoiceCommandsState extends State<MyVoiceCommands> {
                     minimumSize: Size(100, 50)
                   ),
 
-                  onPressed: null,
+                  onPressed: _doneWithPlot,
 
                   child: Text(
                     'FINISH',
