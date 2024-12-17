@@ -10,10 +10,11 @@ dependencies:
   flutter:
     sdk: flutter
 
-  components_toolbox: ^6.0.3+2
-  flutter_map: ^7.0.2
+  components_toolbox: ^6.0.5
+  flutter_map: ^6.2.1
   latlong2: ^0.9.1
   geocoding: ^3.0.0
+  syncfusion_flutter_charts: ^28.1.33
 
 
 dev_dependencies:
@@ -29,6 +30,7 @@ flutter:
   assets:
     - assets/
     - assets/images/
+    - assets/icons/
 
   # fonts:
   #   - family: Schyler

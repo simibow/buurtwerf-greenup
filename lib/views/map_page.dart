@@ -31,9 +31,7 @@ class _MapPageState extends State<MapPage> {
         foregroundColor: _appDelegate.getColor("Text"),
         centerTitle: true,
       ),
-      body: Center(
-        child: MapViewer(workPointList: widget.workPointList),
-      ),
+      body: MapViewer(workPointList: widget.workPointList),
     );
   }
 }

@@ -2,10 +2,11 @@
 
 import 'package:components_toolbox/components_toolbox.dart';
 import 'package:flutter/material.dart';
+import 'package:geocoding/geocoding.dart';
+import 'package:industry_project/components/biodiversity_card.dart';
 import 'package:industry_project/components/map_viewer.dart';
-import 'package:industry_project/components/plant_row.dart';
-import 'package:industry_project/components/statistic_card.dart';
 import 'package:industry_project/dto/work_dto.dart';
+import 'package:industry_project/utils/app_colors.dart';
 import 'package:industry_project/views/add_work_page.dart';
 import 'package:industry_project/views/map_page.dart';
 
@@ -22,6 +23,8 @@ class _HomePageState extends State<HomePage>
 
   /// Boolean value notifier to check if the data is loaded
   final ValueNotifier<bool> _isLoaded = ValueNotifier<bool>(false);
+  String _totalArea = "18.63";
+  String _totalTiles = "207";
 
   /// List of work points
   ValueNotifier<List<WorkDto>> _workPointList =
@@ -32,6 +35,13 @@ class _HomePageState extends State<HomePage>
       _isLoaded.value = false;
     });
     var oldList = _workPointList.value;
+    oldList.add(
+        await _addWork("Van Beethovenlaan 70, 5654 ED Eindhoven, Nederland"));
+    oldList.add(
+        await _addWork("Van Beethovenlaan 70, 5654 ED Eindhoven, Nederland"));
+    oldList.add(
+        await _addWork("Jan Hollanderstraat 73, 5654 DR Eindhoven, Nederland"));
+    print(oldList);
     setState(() {
       _workPointList = ValueNotifier<List<WorkDto>>([]);
     });
@@ -40,6 +50,17 @@ class _HomePageState extends State<HomePage>
       _workPointList = ValueNotifier<List<WorkDto>>(oldList);
       _isLoaded.value = true;
     });
+  }
+
+  Future<WorkDto> _addWork(String address) async {
+    var loc = await locationFromAddress(address);
+    return WorkDto(
+      address: address,
+      date: DateTime.now(),
+      latitude: loc.first.latitude,
+      longitude: loc.first.longitude,
+      numberOfTiles: 22,
+    );
   }
 
   @override
@@ -67,220 +88,300 @@ class _HomePageState extends State<HomePage>
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: _appDelegate.getColor("Background"),
-      body: SafeArea(
-          child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 16.0),
-        child: SingleChildScrollView(
+      body: Container(
+        height: MediaQuery.of(context).size.height,
+        width: MediaQuery.of(context).size.width,
+        decoration: const BoxDecoration(
+            gradient: LinearGradient(
+          colors: [AppColors.topLinearGradient, AppColors.bottomLinearGradient],
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+        )),
+        child: SafeArea(
+            child: SingleChildScrollView(
           child: AutoScaleAnimatedColumn(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            verticalSpacing: 8,
             items: [
-              const Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      AutoText(
-                        "Hello !",
-                        fontSize: 32,
-                        fontWeight: FontWeight.bold,
-                      ),
-                      ThemeSwitcher(
-                        style: ThemeSwitcherStyle.icons,
-                        lightIconColor: Colors.white,
-                      ),
-                    ],
-                  ),
-                  AutoText(
-                    "You’ve got this !",
-                    fontSize: 32,
-                    fontWeight: FontWeight.bold,
-                    fontFamily: "Figtree",
-                  ),
-                ],
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 16.0),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        const AutoText(
+                          "Hello !",
+                          fontSize: 32,
+                          fontWeight: FontWeight.bold,
+                        ),
+                        CircleButton(
+                            icon: Icons.share,
+                            iconColor: Colors.white,
+                            iconSize: 32,
+                            onPressed: () {
+                              //push to share page @Sech,Karolina K.
+                            })
+                      ],
+                    ),
+                    const AutoText(
+                      "You’ve got this !",
+                      fontSize: 32,
+                      fontWeight: FontWeight.bold,
+                      fontFamily: "Figtree",
+                    ),
+                  ],
+                ),
               ),
               Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                mainAxisAlignment: MainAxisAlignment.spaceAround,
                 children: [
+                  Image.asset(
+                    "assets/images/stacked.png",
+                    width: 200,
+                    fit: BoxFit.fitWidth,
+                  ),
                   SpacedColumn(
-                    spacing: 8,
                     children: [
-                      StatisticCard(
-                          title: "🔢 Tiles removed",
-                          color: _appDelegate.getColor("Light"),
-                          child: Center(
-                              child: AutoText(
-                            "100 tiles removed",
-                            fontSize: MediaQuery.of(context).size.width * 0.038,
-                          ))),
-                      StatisticCard(
-                        title: "📏 m2 Greened",
-                        child: Center(
-                          child: RoundedContainer(
-                            color: _appDelegate.getColor("Dark"),
-                            padding: MediaQuery.of(context).size.width * 0.037,
-                            radius: 8,
-                            child: AutoText(
-                              "9 000",
-                              textColor: Colors.white,
-                              fontSize:
-                                  MediaQuery.of(context).size.width * 0.038,
-                            ),
+                      Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          AutoText(
+                            "$_totalArea m²",
+                            fontSize: 24,
+                            fontWeight: FontWeight.bold,
+                            textColor: _appDelegate.getColor("Dark"),
                           ),
-                        ),
+                          const AutoText("greened",
+                              fontSize: 20, fontWeight: FontWeight.w500),
+                        ],
+                      ),
+                      Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          AutoText(
+                            "$_totalTiles tiles",
+                            fontSize: 24,
+                            fontWeight: FontWeight.bold,
+                            textColor: _appDelegate.getColor("Dark"),
+                          ),
+                          const AutoText("removed",
+                              fontSize: 20, fontWeight: FontWeight.w500),
+                        ],
                       ),
                     ],
-                  ),
-                  StatisticCard(
-                    title: "🌹 Most planted",
-                    isAlone: true,
-                    child: SizedBox(
-                      height: MediaQuery.of(context).size.height * 0.22,
-                      child: const SingleChildScrollView(
-                        child: SpacedColumn(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          mainAxisAlignment: MainAxisAlignment.start,
-                          children: [
-                            PlantRow(
-                              name: "Margerite",
-                              image: "assets/images/plant1.png",
-                              count: 100,
-                            ),
-                            PlantRow(
-                              name: "Margerite",
-                              image: "assets/images/plant1.png",
-                              count: 100,
-                            ),
-                            PlantRow(
-                              name: "Margerite",
-                              image: "assets/images/plant1.png",
-                              count: 100,
-                            ),
-                            PlantRow(
-                              name: "Margerite",
-                              image: "assets/images/plant1.png",
-                              count: 100,
-                            )
-                          ],
+                  )
+                ],
+              ),
+              Center(
+                child: RoundedButton(
+                  text: "Add new Work️",
+                  shadow: CustomShadows.regular,
+                  textColor: Colors.white,
+                  color: _appDelegate.getColor("Dark"),
+                  onPressed: () {
+                    setState(() {
+                      _isLoaded.value = false;
+                    });
+                    Navigator.push(context,
+                        MaterialPageRoute(builder: (context) {
+                      return AddWorkPage(
+                        list: _workPointList,
+                      );
+                    })).then((value) {
+                      _getWorkPoints();
+                    });
+                  },
+                ),
+              ),
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 16.0),
+                child: SpacedColumn(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        const AutoText(
+                          "Map",
+                          fontSize: 24,
+                          fontWeight: FontWeight.bold,
                         ),
-                      ),
+                        RoundedButton(
+                          text: "show history",
+                          width: 120,
+                          height: 24,
+                          color: _appDelegate.getColor("AppBar"),
+                          textColor: Colors.white,
+                          shadow: CustomShadows.regular,
+                          onPressed: () {},
+                        )
+                      ],
                     ),
-                  ),
-                ],
-              ),
-              RoundedButton(
-                text: "Add new Work 🛠️",
-                shadow: CustomShadows.regular,
-                onPressed: () {
-                  setState(() {
-                    _isLoaded.value = false;
-                  });
-                  Navigator.push(context, MaterialPageRoute(builder: (context) {
-                    return AddWorkPage(
-                      list: _workPointList,
-                    );
-                  })).then((value) {
-                    _getWorkPoints();
-                  });
-                },
-              ),
-              Column(
-                children: [
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      const AutoText(
-                        "Map",
-                        fontSize: 24,
-                        fontWeight: FontWeight.bold,
-                      ),
-                      RoundedButton(
-                        text: "show history",
-                        width: 120,
-                        height: 24,
-                        textColor: Colors.grey.shade700,
-                        color: _appDelegate.getColor("Grey"),
-                        onPressed: () {},
-                      )
-                    ],
-                  ),
-                  RoundedContainer(
-                    height: 400,
-                    color: _appDelegate.getColor("Light"),
-                    child: _workPointList.value.isNotEmpty
-                        ? Stack(children: [
-                            ClipRRect(
-                              borderRadius: BorderRadius.circular(8),
-                              child: MapViewer(
-                                workPointList: _workPointList,
+                    SizedBox(
+                      height: 400,
+                      child: _workPointList.value.isNotEmpty
+                          ? Stack(children: [
+                              ClipRRect(
+                                borderRadius: BorderRadius.circular(8),
+                                child: MapViewer(
+                                  workPointList: _workPointList,
+                                ),
                               ),
-                            ),
-                            Positioned(
-                              top: 8,
-                              right: 8,
-                              child: CircleButton(
-                                icon: Icons.open_in_full,
-                                textColor: Colors.grey.shade700.withOpacity(.8),
-                                color: _appDelegate
-                                    .getColor("Grey")
-                                    .withOpacity(.8),
-                                onPressed: () {
-                                  Navigator.push(context,
-                                      MaterialPageRoute(builder: (context) {
-                                    return MapPage(
-                                      workPointList: _workPointList,
-                                    );
-                                  }));
-                                },
-                              ),
-                            )
-                          ])
-                        : _isLoaded.value
-                            ? const Center(child: AutoText("No works found 😓"))
-                            : const Center(
-                                child: AutoText("Map is loading...")),
-                  ),
-                ],
-              ),
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  const AutoText(
-                    "History",
-                    fontSize: 24,
-                    fontWeight: FontWeight.bold,
-                  ),
-                  RoundedContainer(
-                    color: _appDelegate.getColor("AppBar"),
-                    radius: 24,
-                    border: Border.all(
-                        color: _appDelegate.getColor("Dark"), width: 2),
-                    child: const Center(
-                      child: AutoText("TO DO: SLIDER"),
+                              Positioned(
+                                top: 8,
+                                right: 8,
+                                child: CircleButton(
+                                  icon: Icons.open_in_full,
+                                  textColor:
+                                      Colors.grey.shade700.withOpacity(.8),
+                                  color: _appDelegate
+                                      .getColor("Grey")
+                                      .withOpacity(.8),
+                                  onPressed: () {
+                                    Navigator.push(context,
+                                        MaterialPageRoute(builder: (context) {
+                                      return MapPage(
+                                        workPointList: _workPointList,
+                                      );
+                                    }));
+                                  },
+                                ),
+                              )
+                            ])
+                          : _isLoaded.value
+                              ? const Center(
+                                  child: AutoText("No works found 😓"))
+                              : const Center(
+                                  child: AutoText("Map is loading...")),
                     ),
-                  ),
-                  RoundedContainer(
-                    height: 400,
-                    color: _appDelegate.getColor("Light"),
-                    child: Loader(
-                      value: _isLoaded,
-                      icon: Icons.map,
-                      page: _workPointList.value.isNotEmpty
-                          ? ClipRRect(
-                              borderRadius: BorderRadius.circular(8),
-                              child: MapViewer(
-                                workPointList: _workPointList,
-                              ),
-                            )
-                          : const Center(
-                              child: AutoText("No history found 😓 // TODO")),
+                  ],
+                ),
+              ),
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 16.0),
+                child: SpacedColumn(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const AutoText(
+                      "Biodiversity",
+                      fontSize: 24,
+                      fontWeight: FontWeight.bold,
                     ),
-                  ),
-                ],
+                    const AutoText(
+                      "Read more on the plants’ effects.",
+                    ),
+                    BiodiversityCard(
+                      title: "Oxygen-rich",
+                      description:
+                          "These plants produce significantly more oxygen than others.",
+                      numberOfPlant: 1222,
+                      icons: [
+                        ImageIcon(
+                          const AssetImage("assets/icons/Evergreen.png"),
+                          color: _appDelegate.getColor("Dark"),
+                        ),
+                        ImageIcon(
+                          const AssetImage("assets/icons/Large Tree.png"),
+                          color: _appDelegate.getColor("Dark"),
+                        ),
+                        ImageIcon(
+                          const AssetImage("assets/icons/Acacia.png"),
+                          color: _appDelegate.getColor("Dark"),
+                        ),
+                        ImageIcon(
+                          const AssetImage("assets/icons/Bamboo.png"),
+                          color: _appDelegate.getColor("Dark"),
+                        ),
+                      ],
+                      mostPlanted: const [
+                        {"Oak": 299},
+                        {"Birch": 263},
+                        {"Pine": 210},
+                        {"Spruce": 187},
+                        {"Beach": 123},
+                      ],
+                    ),
+                    BiodiversityCard(
+                      title: "BEE-FRIENDLY",
+                      description: "These plants attract bees.",
+                      numberOfPlant: 4737,
+                      crossAxisCount: 3,
+                      icons: [
+                        ImageIcon(
+                          const AssetImage("assets/icons/Sakura.png"),
+                          color: _appDelegate.getColor("Dark"),
+                        ),
+                        ImageIcon(
+                          const AssetImage("assets/icons/Natural Food.png"),
+                          color: _appDelegate.getColor("Dark"),
+                        ),
+                        ImageIcon(
+                          const AssetImage("assets/icons/Tulip.png"),
+                          color: _appDelegate.getColor("Dark"),
+                        ),
+                        ImageIcon(
+                          const AssetImage("assets/icons/Maple Leaf.png"),
+                          color: _appDelegate.getColor("Dark"),
+                        ),
+                        ImageIcon(
+                          const AssetImage("assets/icons/Cactus in Pot.png"),
+                          color: _appDelegate.getColor("Dark"),
+                        ),
+                        ImageIcon(
+                          const AssetImage("assets/icons/Oak Leaf.png"),
+                          color: _appDelegate.getColor("Dark"),
+                        ),
+                      ],
+                      mostPlanted: const [
+                        {"Sunflower": 299},
+                        {"Lavender": 263},
+                        {"Rosemary": 210},
+                        {"Lavender": 187},
+                        {"Rose": 123},
+                      ],
+                    ),
+                    BiodiversityCard(
+                      title: "EDIBLE",
+                      description: "These plants are edible.",
+                      numberOfPlant: 234,
+                      icons: [
+                        ImageIcon(
+                          const AssetImage("assets/icons/Cabbage.png"),
+                          color: _appDelegate.getColor("Dark"),
+                        ),
+                        ImageIcon(
+                          const AssetImage("assets/icons/Cucumber.png"),
+                          color: _appDelegate.getColor("Dark"),
+                        ),
+                        ImageIcon(
+                          const AssetImage("assets/icons/Broccoli.png"),
+                          color: _appDelegate.getColor("Dark"),
+                        ),
+                        ImageIcon(
+                          const AssetImage("assets/icons/Tomato.png"),
+                          color: _appDelegate.getColor("Dark"),
+                        ),
+                      ],
+                      mostPlanted: const [
+                        {"Tomato": 299},
+                        {"Cucumber": 263},
+                        {"Broccoli": 210},
+                        {"Cabbage": 187},
+                        {"Carrot": 123},
+                      ],
+                    ),
+                    const SizedBox(
+                      height: 16,
+                    ),
+                  ],
+                ),
               )
             ],
           ),
-        ),
-      )),
+        )),
+      ),
     );
   }
 }

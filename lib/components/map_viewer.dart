@@ -16,10 +16,11 @@ class MapViewer extends StatefulWidget {
 }
 
 class _MapViewerState extends State<MapViewer> {
-  double _zoom = 5;
+  double _zoom = 18;
   final List<LatLng> _latLngList = [];
   List<Marker> _markers = [];
   final ValueNotifier<bool> _markersHasLoaded = ValueNotifier(false);
+  final ValueNotifier<int> _markerIndex = ValueNotifier(0);
 
   initMarkers() async {
     setState(() {
@@ -30,33 +31,24 @@ class _MapViewerState extends State<MapViewer> {
           widget.workPointList.value[i].longitude));
     }
     await Future.delayed(const Duration(seconds: 1));
-    setState(() {
-      _markers = _latLngList
-          .map((point) => Marker(
-                point: point,
-                width: 60,
-                height: 60,
-                child: Stack(
-                  children: [
-                    GestureDetector(
-                      onTap: () {
-                        ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-                          content: AutoText(
-                              "Address: ${widget.workPointList.value[_latLngList.indexOf(point)].address}"),
-                        ));
-                      },
-                      child: Icon(
-                        Icons.location_pin,
-                        size: 60,
-                        color: AppDelegate.getInstance().getColor("Dark"),
-                      ),
-                    ),
-                  ],
-                ),
-              ))
-          .toList();
-      _markersHasLoaded.value = true;
-    });
+    print(_latLngList);
+    // setState(() {
+    _markers = _latLngList
+        .map((point) => Marker(
+              point: point,
+              width: 100,
+              height: 180,
+              alignment: Alignment.topCenter,
+              child: CustomMarker(
+                index: _latLngList.indexOf(point),
+                markerIndex: _markerIndex,
+                workPointList: widget.workPointList,
+              ),
+            ))
+        .toList();
+    _markersHasLoaded.value = true;
+    setState(() {});
+    // });
   }
 
   @override
@@ -64,6 +56,9 @@ class _MapViewerState extends State<MapViewer> {
     initMarkers();
     widget.workPointList.addListener(() {
       // initMarkers();
+      setState(() {});
+    });
+    _markerIndex.addListener(() {
       setState(() {});
     });
     super.initState();
@@ -78,29 +73,162 @@ class _MapViewerState extends State<MapViewer> {
         mapController: MapController(),
         options: MapOptions(
           initialCenter: _latLngList.first,
-          initialCameraFit: _latLngList.length >= 2
-              ? CameraFit.bounds(bounds: LatLngBounds.fromPoints(_latLngList))
-              : null,
           initialZoom: _zoom,
           onPositionChanged: (position, hasGesture) {
             setState(() {
-              _zoom = position.zoom;
+              _zoom = position.zoom!;
             });
           },
         ),
         children: [
           TileLayer(
             minZoom: 1,
-            maxZoom: 18,
+            maxZoom: 25,
             urlTemplate: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
           ),
-          MarkerLayer(markers: _markers),
+          if (_markers.isNotEmpty) MarkerLayer(markers: _markers),
         ],
       ),
     );
+  }
+}
 
-    // _markers.isNotEmpty && _latLngList.isNotEmpty
-    //   ?
-    //   : const Center(child: CircularProgressIndicator());
+class CustomMarker extends StatefulWidget {
+  final int index;
+  final ValueNotifier<int> markerIndex;
+  final ValueNotifier<List<WorkDto>> workPointList;
+  const CustomMarker(
+      {super.key,
+      required this.index,
+      required this.markerIndex,
+      required this.workPointList});
+
+  @override
+  State<CustomMarker> createState() => _CustomMarkerState();
+}
+
+class _CustomMarkerState extends State<CustomMarker> {
+  @override
+  void initState() {
+    widget.markerIndex.addListener(() {
+      setState(() {});
+    });
+    super.initState();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Stack(
+      children: [
+        Column(
+          // crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            GestureDetector(
+              onTap: () {
+                widget.index == widget.markerIndex.value
+                    ? widget.markerIndex.value = -1
+                    : widget.markerIndex.value = widget.markerIndex.value;
+              },
+              child: RoundedContainer(
+                color: widget.markerIndex.value == widget.index
+                    ? AppDelegate.getInstance().getColor("AppBar")
+                    : Colors.transparent,
+                height: 120,
+                width: 100,
+                padding: 2,
+                radius: 16,
+                child: widget.markerIndex.value == widget.index
+                    ? Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          SizedBox(
+                            width: 100,
+                            child: AutoText(
+                              widget.workPointList.value[widget.index].address,
+                              fontSize: 10,
+                              fontFamily: 'Travelling',
+                              fontWeight: FontWeight.bold,
+                              textColor: Colors.black,
+                              maxLines: 1,
+                            ),
+                          ),
+                          Padding(
+                            padding: const EdgeInsets.only(left: 11.0),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                AutoText(
+                                  "Tiles: ${widget.workPointList.value[widget.index].numberOfTiles.toString()}",
+                                  fontSize: 10,
+                                  fontFamily: 'Travelling',
+                                  textColor: Colors.black,
+                                  maxLines: 1,
+                                ),
+                                AutoText(
+                                  "Area: ${(widget.workPointList.value[widget.index].numberOfTiles * 0.09).toString()} m²",
+                                  fontSize: 10,
+                                  fontFamily: 'Travelling',
+                                  textColor: Colors.black,
+                                ),
+                              ],
+                            ),
+                          ),
+                          Center(
+                            child: Image.network(
+                              "https://cloud.funda.nl/valentina_media/195/716/017_360x240.jpg",
+                              height: 48,
+                            ),
+                          ),
+                          Center(
+                            child: GestureDetector(
+                              onTap: () {
+                                debugPrint(
+                                    "Viewing ${widget.workPointList.value[widget.index].address}");
+                              },
+                              child: RoundedContainer(
+                                color:
+                                    AppDelegate.getInstance().getColor("Dark"),
+                                width: 76,
+                                padding: 0,
+                                height: 20,
+                                radius: 14,
+                                child: const Center(
+                                  child: AutoText(
+                                    "View",
+                                    fontSize: 9,
+                                    fontFamily: 'Travelling',
+                                    textColor: Colors.white,
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ),
+                        ],
+                      )
+                    : Container(),
+              ),
+            ),
+            GestureDetector(
+              onTap: () {
+                ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+                  content: AutoText(
+                    "Address: ${widget.workPointList.value[widget.index].address}",
+                    textColor: Colors.white,
+                  ),
+                ));
+                setState(() {
+                  widget.markerIndex.value = widget.index;
+                });
+              },
+              child: Image.asset(
+                "assets/images/loc.png",
+                height: 48,
+              ),
+            ),
+          ],
+        ),
+      ],
+    );
   }
 }
