@@ -1,3 +1,4 @@
+import 'package:buurtwerf_project/choose_method.dart';
 import 'package:flutter/material.dart';
 import 'voice_command.dart';
 
@@ -18,7 +19,7 @@ class MyApp extends StatelessWidget {
         fontFamily: 'Figtree',
         useMaterial3: true,
       ),
-      home: MyVoiceCommands(),
+      home: chooseInputMethod(),
     );
   }
 }

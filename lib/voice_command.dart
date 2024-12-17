@@ -193,7 +193,9 @@ void _doneWithPlot() {
 
         leading: IconButton(
           icon: const Icon(Icons.arrow_back_ios, color: Colors.black),
-          onPressed: null, 
+          onPressed: (){
+            Navigator.pop(context);
+          }, 
         ),
       ),
       
