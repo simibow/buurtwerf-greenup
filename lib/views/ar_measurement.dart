@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'dart:async';
-// import 'package:ar_flutter_plugin/ar_flutter_plugin.dart';
 import 'package:ar_flutter_plugin_flutterflow/ar_flutter_plugin.dart';
 import 'package:ar_flutter_plugin_flutterflow/managers/ar_location_manager.dart';
 import 'package:ar_flutter_plugin_flutterflow/managers/ar_session_manager.dart';
@@ -13,6 +12,7 @@ import 'package:ar_flutter_plugin_flutterflow/datatypes/hittest_result_types.dar
 import 'package:ar_flutter_plugin_flutterflow/models/ar_node.dart';
 import 'package:ar_flutter_plugin_flutterflow/models/ar_hittest_result.dart';
 import 'package:vector_math/vector_math_64.dart' as vector;
+import 'package:just_audio/just_audio.dart';
 // import 'home_page.dart';
 // import 'dart:math';
 
@@ -32,18 +32,25 @@ class _ARMeasurementState extends State<ARMeasurement> {
   List<ARNode> nodes = []; // to store 3D objects in the AR scene
   List<ARAnchor> anchors = []; // to store the anchors (reference points) in the AR scene
   List<vector.Vector3> anchorPositions = []; // to store the positions of the anchors in the AR scene
+  List<Offset> points = []; // to store the points that the user draws in the scene
+  List<vector.Vector3> polygonVertices = [];
+
+  final audioPlayer = AudioPlayer(); // audio player for sound effects for anchor placement confirmation
+  late Duration audioDuration; // duration of the anchor placement sound effect
 
   @override
   void dispose() {
     super.dispose();
     arSessionManager.dispose();
+    audioPlayer.dispose();
   }
 
   @override
   void initState() {
     super.initState();
+    initAudio(); // init the audio player
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      showInstructionsDialog(context); // display a modal with instructions
+      showInstructionsDialog(context); // display a modal with instructions after the ui has built itself
     });
   }
 
@@ -51,7 +58,7 @@ class _ARMeasurementState extends State<ARMeasurement> {
   Widget build(BuildContext context) {
     return Scaffold(
         appBar: AppBar(
-          title: const Text('Anchors & Objects on Planes'),
+          title: const Text('Area measurement'),
         ),
         body: Container(
             child: Stack(children: [
@@ -230,7 +237,8 @@ class _ARMeasurementState extends State<ARMeasurement> {
           showFeaturePoints: false,
           showPlanes: true, //  highlight the detected planes in the AR scene
           customPlaneTexturePath: "Images/triangle.png", //  display a custom texture on detected planes; photo not available
-          showWorldOrigin: true,
+          showWorldOrigin: false,
+          // handlePans: true, // TODO: edit anchor points by dragging
         );
     this.arObjectManager!.onInitialize();
 
@@ -249,6 +257,131 @@ class _ARMeasurementState extends State<ARMeasurement> {
     anchors = [];
     anchorPositions = [];
   }
+
+  // Initialize the sound effect for placing an anchor point in the scene
+  Future<void> initAudio() async {
+    try {
+      audioDuration = await audioPlayer.setAudioSource(AudioSource.uri(Uri.parse('asset:///assets/sounds/anchor-placement.mp3')),
+      initialPosition: Duration.zero, preload: true) ?? Duration.zero; // set the sound effect and add a fallback value
+    } catch(e) {
+      print("Error loading sound effect: $e");
+      audioDuration = Duration.zero; // fallback value in case of an error
+    }
+  }
+
+  // // GESTURE-BASED AREA OUTLINING
+  // void onPanStarted(String nodeName) {
+  //   print("Pan started on node $nodeName");
+  //   // Optional: Begin tracking for drawing lines/polygon
+  // }
+
+  // void onPanChanged(String nodeName) async {
+  //   print("Pan continuing on node $nodeName");
+
+  //   // Obtain the current position of the panned node
+  //   final pannedNode = nodes.firstWhere((node) => node.name == nodeName);
+
+  //   // Optionally: Add intermediate nodes as the user drags
+  //   final position = pannedNode.transform.getTranslation(); // Get current node position
+  //   addPolygonVertex(position); // Custom method to handle vertices
+  // }
+
+  // void onPanEnded(String nodeName, Matrix4 newTransform) {
+  //   print("Pan ended on node $nodeName");
+
+  //   // Add the final position of the node as a vertex
+  //   final finalPosition = newTransform.getTranslation();
+  //   addPolygonVertex(finalPosition);
+
+  //   // Check if the polygon is complete (e.g., 4 vertices for a quadrilateral)
+  //   if (isPolygonComplete()) {
+  //     drawPolygon(); // Custom method to visualize the polygon
+  //   }
+  // }
+
+  // // runs after onPanEnded
+  // void addPolygonVertex(vector.Vector3 position) {
+  //   polygonVertices.add(position);
+
+  //   // Optionally, add visual feedback for the vertex
+  //   addNodeAtPosition(position);
+  // }
+
+  // bool isPolygonComplete() {
+  //   // Define your completion logic, e.g., a certain number of vertices
+  //   return polygonVertices.length >= 3;
+  // }
+
+  // // runs after onPanEnded
+  // void drawPolygon() {
+  //   // Use the vertices to calculate the polygon edges
+  //   for (int i = 0; i < polygonVertices.length; i++) {
+  //     final start = polygonVertices[i];
+  //     final end = polygonVertices[(i + 1) % polygonVertices.length]; // Loop back to the first vertex
+
+  //     addLineBetweenPoints(start, end);
+  //   }
+
+  //   // Optionally, fill the polygon with a semi-transparent plane
+  //   // renderPolygonArea();
+  // }
+
+  // // runs after onPanEnded
+  // void addNodeAtPosition(vector.Vector3 position) async {
+  //   final newNode = ARNode(
+  //     type: NodeType.webGLB, // Use a sphere or small object to represent the vertex
+  //     uri: "https://raw.githubusercontent.com/KhronosGroup/glTF-Sample-Assets/main/Models/Avocado/glTF-Binary/Avocado.glb",
+  //     position: position,
+  //     scale: vector.Vector3(1.00, 1.00, 1.00),
+  //   );
+
+  //   final didAddNode = await arObjectManager.addNode(newNode);
+  //   if (didAddNode != null) {
+  //     nodes.add(newNode);
+  //   }
+  // }
+
+  // void addLineBetweenPoints(vector.Vector3 start, vector.Vector3 end) async {
+  //   // Calculate the midpoint between start and end
+  //   final midPoint = vector.Vector3(
+  //     (start.x + end.x) / 2,
+  //     (start.y + end.y) / 2,
+  //     (start.z + end.z) / 2,
+  //   );
+
+  //   // Calculate the direction vector
+  //   final direction = end - start;
+  //   final length = direction.length; // Get the length of the line
+  //   final normalizedDirection = direction.normalized();
+
+  //   // Calculate the rotation quaternion to align the cylinder/line with the direction
+  //   final rotationQuaternion = vector.Quaternion.fromTwoVectors(vector.Vector3(0, 1, 0), normalizedDirection);
+  //   // Convert Quaternion to Vector4
+  //   final rotation = vector.Vector4(
+  //     rotationQuaternion.x,
+  //     rotationQuaternion.y,
+  //     rotationQuaternion.z,
+  //     rotationQuaternion.w,
+  //   );
+
+  //   // Create a cylinder to represent the line
+  //   final lineNode = ARNode(
+  //     type: NodeType.localGLTF2,
+  //     uri: "scene.gltf",
+  //     scale: vector.Vector3(0.01, length / 2, 0.01), // Scale: radius = 0.01, height = half of length
+  //     position: midPoint,
+  //     rotation: rotation,
+  //   );
+
+  //   // Add the line to the AR scene
+  //   final didAddNode = await arObjectManager.addNode(lineNode);
+  //   if (didAddNode != null) {
+  //     nodes.add(lineNode); // Keep track of the added line
+  //   } else {
+  //     print("Failed to add line node");
+  //   }
+    
+  // }
 
   // Print the number of nodes tapped in the AR scene; not significant for the rest of the code
   Future<void> onNodeTapped(List<String> nodes) async {
@@ -275,7 +408,15 @@ class _ARMeasurementState extends State<ARMeasurement> {
           ARPlaneAnchor(transformation: singleHitTestResult.worldTransform);
       bool? didAddAnchor = await this.arAnchorManager!.addAnchor(newAnchor);
       if (didAddAnchor!) {
-        this.anchors.add(newAnchor);
+        try {
+          await audioPlayer.play(); // play sound effect before the 3D model has loaded
+          await audioPlayer.seek(Duration.zero); // reset the audio position to the start
+        } catch(e) {
+          print("Error playing sound effect: $e");
+        }
+        audioPlayer.play(); 
+        print("Adding Node to Scene"); 
+        this.anchors.add(newAnchor); // add the anchor to the scene
 
         // Fetch the position of the anchor
         vector.Vector3 position = vector.Vector3(
@@ -349,3 +490,42 @@ class _ARMeasurementState extends State<ARMeasurement> {
     return (sum1 - sum2).abs() * 0.5;
   }
 }
+
+// class PolygonPainter extends CustomPainter {
+//   final List<Offset> points;
+
+//   PolygonPainter({required this.points});
+
+//   @override
+//   void paint(Canvas canvas, Size size) {
+//     final paint = Paint()
+//       ..color = Colors.blue
+//       ..style = PaintingStyle.stroke
+//       ..strokeWidth = 2.0;
+
+//     final fillPaint = Paint()
+//       ..color = Colors.blue.withOpacity(0.2)
+//       ..style = PaintingStyle.fill;
+
+//     if (points.isNotEmpty) {
+//       // Draw lines
+//       Path path = Path()..moveTo(points[0].dx, points[0].dy);
+//       for (var point in points) {
+//         path.lineTo(point.dx, point.dy);
+//       }
+
+//       // If polygon is closed, fill it
+//       if (points.first == points.last && points.length > 2) {
+//         path.close();
+//         canvas.drawPath(path, fillPaint);
+//       }
+
+//       canvas.drawPath(path, paint);
+//     }
+//   }
+
+//   @override
+//   bool shouldRepaint(covariant CustomPainter oldDelegate) {
+//     return true;
+//   }
+// }

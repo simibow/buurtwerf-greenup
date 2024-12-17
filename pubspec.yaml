@@ -15,6 +15,7 @@ dependencies:
   latlong2: ^0.9.1
   geocoding: ^3.0.0
   ar_flutter_plugin_flutterflow: ^0.7.55
+  just_audio: ^0.9.42
 
 
 dev_dependencies:
@@ -30,6 +31,8 @@ flutter:
   assets:
     - assets/
     - assets/images/
+    - assets/models/
+    - assets/sounds/
 
   # fonts:
   #   - family: Schyler
