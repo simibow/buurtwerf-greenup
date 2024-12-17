@@ -11,6 +11,23 @@ class PlotSpecificData extends StatefulWidget {
 }
 
 class _PlotSpecificDataState extends State<PlotSpecificData> {
+   // List of image paths for the gallery
+  final List<String> imagePaths = [
+    'assets/50161.jpg',
+    'assets/50164.jpg',
+    'assets/50166.jpg',
+    'assets/50168.jpg',
+  ];
+
+  // Variable to hold the currently displayed main image
+  late String selectedImage;
+
+  @override
+  void initState() {
+    super.initState();
+    selectedImage = imagePaths[0]; // Set the initial main image
+  }
+
    @override
   Widget build(BuildContext context) {
     
@@ -37,7 +54,6 @@ class _PlotSpecificDataState extends State<PlotSpecificData> {
               icon: const Icon(Icons.edit, color: Colors.white,size: 20,), 
              ),
           ),
-            
         ],
       ),
       
@@ -61,9 +77,42 @@ class _PlotSpecificDataState extends State<PlotSpecificData> {
             child: Column(
               children: [
 
-                Container( //Image gallery
-                  child: Image.asset('assets/50161.jpg',)
+                Padding(
+                  padding: EdgeInsets.zero,
+                  child: Container( //Image gallery
+                    child: Image.asset(selectedImage) // By default the first one from the list above
+                  ),
                 ),
+                
+                SizedBox(height: 10,),
+
+                SizedBox(
+                  height: 70, // Fixed height for the small images
+                  child: ListView.builder(
+                    scrollDirection: Axis.horizontal, // Make it scroll in case there are more images
+                    itemCount: imagePaths.length,
+                    itemBuilder: (context, index) {
+                      return GestureDetector(
+                        onTap: () {
+                          setState(() {
+                            selectedImage = imagePaths[index]; // Change main image and populate the main image with it
+                          });
+                        },
+                        child: Container(
+                          margin: const EdgeInsets.only(right: 5.0),
+                          width: 80, // Thumbnail width
+                          decoration: BoxDecoration(
+                            borderRadius: BorderRadius.circular(8.0),
+                            image: DecorationImage(
+                              image: AssetImage(imagePaths[index]),
+                              fit: BoxFit.cover,
+                            ),
+                          )
+                          )
+                        );
+                      }
+                    )
+                  ),
 
                 const Divider(
                   height: 20,

@@ -64,6 +64,8 @@ flutter:
   assets:
     - assets/50161.jpg
     - assets/50164.jpg
+    - assets/50166.jpg
+    - assets/50168.jpg
 
   # An image asset can refer to one or more resolution-specific "variants", see
   # https://flutter.dev/to/resolution-aware-images
