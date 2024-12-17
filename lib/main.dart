@@ -1,7 +1,5 @@
-import 'package:buurtwerf_project/choose_method.dart';
 import 'package:flutter/material.dart';
-import 'voice_command.dart';
-
+import 'plot_screen.dart';
 
 void main() {
   runApp(const MyApp());
@@ -19,7 +17,7 @@ class MyApp extends StatelessWidget {
         fontFamily: 'Figtree',
         useMaterial3: true,
       ),
-      home: chooseInputMethod(),
+      home: PlotSpecificData(),
     );
   }
 }
