@@ -59,7 +59,6 @@ class _PlotSpecificDataState extends State<PlotSpecificData> {
       
       body: SingleChildScrollView(
         child: Container(
-          height:MediaQuery.of(context).size.height,
           width: MediaQuery.of(context).size.width,
           
           decoration: BoxDecoration(
@@ -102,6 +101,10 @@ class _PlotSpecificDataState extends State<PlotSpecificData> {
                           margin: const EdgeInsets.only(right: 5.0),
                           width: 80, // Thumbnail width
                           decoration: BoxDecoration(
+                            border: Border.all(
+                              color: selectedImage == imagePaths[index] ? darkGreen.withOpacity(0.6) : Colors.transparent, //Add border to selected image, all others have border transparent
+                              width: 3,
+                            ),
                             borderRadius: BorderRadius.circular(8.0),
                             image: DecorationImage(
                               image: AssetImage(imagePaths[index]),
@@ -120,6 +123,7 @@ class _PlotSpecificDataState extends State<PlotSpecificData> {
                   color: Colors.grey,
                 ),
 
+// Data needs to be later populated with the database data or the manual input data
                 Padding(
                   padding: const EdgeInsets.only(top:15.0, bottom: 15.0),
                   child: Row(
@@ -181,7 +185,139 @@ class _PlotSpecificDataState extends State<PlotSpecificData> {
                   child: 
                     Text('🌱 Plants information',
                     style: TextStyle(fontSize: 20),),
-                  )
+                  ),
+
+                  SizedBox(height: 20,),
+
+// Row with plant information 
+                SingleChildScrollView(
+                  scrollDirection: Axis.horizontal, 
+                  child: Row(
+                  
+                    children: [
+                  
+                      Padding(
+                        padding: const EdgeInsets.only(right: 15.0),
+                        child: Container( // Single card with plant information
+                            decoration: BoxDecoration(
+                              color: Color(0xFF1A863F).withOpacity(0.5),
+                              borderRadius: BorderRadius.circular(10),
+                              boxShadow: [
+                                BoxShadow(
+                                  color: Colors.grey.withOpacity(0.5),
+                                  spreadRadius: 4,
+                                  blurRadius: 5,
+                                  offset: Offset(0, 7)
+                              )],
+                            ),                      
+                          child: Padding(
+                            padding: const EdgeInsets.all(14.0),
+                                          
+                            child: DefaultTextStyle(
+                              style: const TextStyle(
+                                color: Colors.white,
+                                fontSize: 12), // Automatically assigns same styling to all children
+                                          
+                              child: Column(
+                                children: [
+                                  Text('Annual', style:
+                                    TextStyle(fontSize: 15
+                                    ),),
+                                          
+                                  Image.asset('assets/flower1.png',
+                                    width: 150,
+                                    height: 150,
+                                  ),
+                                          
+                                  Text('Nasturium', style: 
+                                    TextStyle(
+                                      fontWeight: FontWeight.bold,
+                                      fontSize: 18
+                                    ),),
+                                          
+                                  Padding(
+                                    padding: const EdgeInsets.only(bottom:9.0),
+                                    child: Text('Tropaeloum',),
+                                  ),
+                                          
+                                  Padding(
+                                    padding: const EdgeInsets.only(bottom:9.0),
+                                    child: Text('💨 Air purifying'),
+                                  ),
+                                          
+                                  Padding(
+                                    padding: const EdgeInsets.only(bottom:9.0),
+                                    child: Text('🐝Attracts bees'),
+                                  )
+                                ],
+                              ),
+                            ),
+                          ),
+                          ),
+                      ),
+                  
+                      Padding(
+                        padding: const EdgeInsets.only(right: 15.0),
+                        child: Container( // Single card with plant information
+                            decoration: BoxDecoration(
+                              color: Color(0xFF1A863F).withOpacity(0.5),
+                              borderRadius: BorderRadius.circular(10),
+                              boxShadow: [
+                                BoxShadow(
+                                  color: Colors.grey.withOpacity(0.5),
+                                  spreadRadius: 4,
+                                  blurRadius: 5,
+                                  offset: Offset(0, 7)
+                              )],
+                            ),                      
+                          child: Padding(
+                            padding: const EdgeInsets.all(14.0),
+                                          
+                            child: DefaultTextStyle(
+                              style: const TextStyle(
+                                color: Colors.white,
+                                fontSize: 12), // Automatically assigns same styling to all children
+                                          
+                              child: Column(
+                                children: [
+                                  Text('Annual', style:
+                                    TextStyle(fontSize: 15
+                                    ),),
+                                          
+                                  Image.asset('assets/flower1.png',
+                                    width: 150,
+                                    height: 150,
+                                  ),
+                                          
+                                  Text('Nasturium', style: 
+                                    TextStyle(
+                                      fontWeight: FontWeight.bold,
+                                      fontSize: 18
+                                    ),),
+                                          
+                                  Padding(
+                                    padding: const EdgeInsets.only(bottom:9.0),
+                                    child: Text('Tropaeloum',),
+                                  ),
+                                          
+                                  Padding(
+                                    padding: const EdgeInsets.only(bottom:9.0),
+                                    child: Text('💨 Air purifying'),
+                                  ),
+                                          
+                                  Padding(
+                                    padding: const EdgeInsets.only(bottom:9.0),
+                                    child: Text('🐝Attracts bees'),
+                                  )
+                                ],
+                              ),
+                            ),
+                          ),
+                          ),
+                      ),
+                      ],
+                    ),
+                )
         
                 
               ],
