@@ -1,3 +1,4 @@
+import 'package:buurtwerf_project/share_screen.dart';
 import 'package:flutter/material.dart';
 import 'main.dart';
 import 'dart:async';
@@ -315,10 +316,24 @@ class _PlotSpecificDataState extends State<PlotSpecificData> {
                           ),
                           ),
                       ),
-                      ],
+                    ],
+                  ),
+                ),
+
+                Padding(
+                  padding: const EdgeInsets.all(8.0),
+                  child: ElevatedButton(onPressed: () { 
+                    Navigator.push(
+                      context,
+                        MaterialPageRoute(builder: 
+                          (context) => ShareToSocials()
+                          ),
+                        );
+                      },
+                    child: Text(
+                      'Open share page')
                     ),
-                )
-        
+                  ),
                 
               ],
             ),

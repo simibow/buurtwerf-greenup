@@ -37,6 +37,7 @@ dependencies:
   cupertino_icons: ^1.0.8
   speech_to_text: ^7.0.0
   permission_handler: ^11.3.1
+  share_plus: ^10.1.3
 
 dev_dependencies:
   flutter_test:
@@ -67,6 +68,7 @@ flutter:
     - assets/50166.jpg
     - assets/50168.jpg
     - assets/flower1.png
+    - assets/tile.png
 
   # An image asset can refer to one or more resolution-specific "variants", see
   # https://flutter.dev/to/resolution-aware-images
