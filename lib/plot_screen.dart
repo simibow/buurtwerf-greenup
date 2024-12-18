@@ -79,8 +79,13 @@ class _PlotSpecificDataState extends State<PlotSpecificData> {
 
                 Padding(
                   padding: EdgeInsets.zero,
-                  child: Container( //Image gallery
-                    child: Image.asset(selectedImage) // By default the first one from the list above
+                  child: GestureDetector(
+                    onTap: () {
+                      _showImageDialog(context, selectedImage); // Show the enlarged image in the dialog
+                      },
+                    child: Container( //Image gallery
+                      child: Image.asset(selectedImage) // By default the first one from the list above
+                    ),
                   ),
                 ),
                 
@@ -343,3 +348,50 @@ class _PlotSpecificDataState extends State<PlotSpecificData> {
     );
   }
 }
+
+// Opens the picture to enlarge it in a dialog window
+void _showImageDialog(BuildContext context, String selectedImage) {
+    showDialog(
+      context: context,
+      builder: (BuildContext context) {
+        return Dialog(
+          insetPadding: EdgeInsets.zero, // Makes the dialog fullscreen
+           child: GestureDetector(
+            onVerticalDragUpdate: (details) {
+              if (details.primaryDelta! > 10) { // Detect downward scroll
+                Navigator.pop(context); // Close the dialog
+              }
+            },
+            
+          child: Stack(
+            children: [
+              Container(
+                color: Colors.black,
+                  child: Center(
+                    child: Image.asset(
+                      selectedImage,
+                      fit: BoxFit.contain, 
+                    ),
+                ),
+              ),
+              Positioned(
+                top: 16,
+                right: 16,
+                child: IconButton(
+                  onPressed: () {
+                    Navigator.pop(context);//Close the dialog also with the button
+                  },
+                  icon: Icon(Icons.close_outlined), 
+                  color: Colors.white, 
+                ),
+              ),
+            ],
+          ),
+          
+        ),
+        
+        );
+      },
+    );
+  }
+
