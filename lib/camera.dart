@@ -132,8 +132,12 @@ class _AddWorkScreenState extends State<AddWorkScreen> {
   //  final List<File> _photos = []; might need this instead of the one above to store photos
 
   //Function to pick image from gallery
+
+  final List<File> _photos = []; // List to store photos
+
+  // Function to pick a photo from the gallery
   Future<void> _pickFromGallery() async {
-    final List<XFile> images = await _picker.pickMultiImage();
+    final List<XFile>? images = await _picker.pickMultiImage();
     if (images != null) {
       setState(() {
         photos.addAll(images.map((e) => File(e.path)));
@@ -141,34 +145,27 @@ class _AddWorkScreenState extends State<AddWorkScreen> {
     }
   }
 
-  // Function to delete a photo
-  void _deletePhoto(int index) {
-    setState(() {
-      photos.removeAt(index);
-    });
-  }
-
-  // Open photo larger to view and delete
-  void _openPhotoViewer() {
-    Navigator.push(
+  // Navigate to CameraPhotoScreen
+  Future<void> _openCamera() async {
+    final List<File>? capturedPhotos = await Navigator.push(
       context,
       MaterialPageRoute(
-        builder: (context) => PhotoViewer(
-          photos: photos,
-          onDelete: _deletePhoto,
-        ),
+        builder: (context) => CameraPhotoScreen(camera: widget.cameras.first),
       ),
     );
+
+    if (capturedPhotos != null) {
+      setState(() {
+        photos.addAll(capturedPhotos);
+      });
+    }
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Add Work', style: TextStyle(color: Colors.black)),
-        backgroundColor: Colors.white,
-        elevation: 0,
-        iconTheme: const IconThemeData(color: Colors.black),
+        title: const Text('Add Work'),
       ),
       body: Padding(
         padding: const EdgeInsets.all(16.0),
@@ -177,95 +174,85 @@ class _AddWorkScreenState extends State<AddWorkScreen> {
           children: [
             const Text(
               'Photo',
-              style: TextStyle(
-                fontSize: 18,
-                fontWeight: FontWeight.bold,
-                color: Colors.black87,
-              ),
+              style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
             ),
             const SizedBox(height: 10),
             Row(
               children: [
-                // Camera Icon Button with Navigation
                 Expanded(
                   child: GestureDetector(
-                    onTap: () {
-                      Navigator.push(
-                        context,
-                        MaterialPageRoute(
-                            builder: (context) => CameraPhotoScreen(
-                                camera: widget.cameras.first)),
-                      );
-                    },
+                    onTap: _openCamera,
                     child: Container(
-                      width: 10,
                       height: 120,
                       decoration: BoxDecoration(
                         color: const Color(0xFF6DBF80),
                         borderRadius: BorderRadius.circular(12),
                       ),
                       child: const Center(
-                        child: Icon(
-                          Icons.camera_alt,
-                          size: 60,
-                          color: Colors.white,
-                        ),
+                        child: Icon(Icons.camera_alt,
+                            size: 60, color: Colors.white),
                       ),
                     ),
                   ),
                 ),
-                SizedBox(width: 10),
-                // Gallery Icon Button
+                const SizedBox(width: 10),
                 Expanded(
-                  child: Container(
-                    height: 120,
-                    decoration: BoxDecoration(
-                      color: const Color(0xFF6DBF80), // Green background color
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                    child: IconButton(
-                      onPressed:
-                          _pickFromGallery, // Add functionality to upload photos
-                      icon: const Icon(
-                        Icons.photo_library,
-                        size: 60,
-                        color: Colors.white,
+                  child: GestureDetector(
+                    onTap: _pickFromGallery,
+                    child: Container(
+                      height: 120,
+                      decoration: BoxDecoration(
+                        color: const Color(0xFF6DBF80),
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                      child: const Center(
+                        child: Icon(Icons.photo_library,
+                            size: 60, color: Colors.white),
                       ),
                     ),
                   ),
                 ),
               ],
             ),
-            const SizedBox(width: 10),
-            Row(
-              children: [
-                // Thumbnails
-                Expanded(
-                  child: Image.network(
-                    'https://', // img url
-                    height: 60,
-                    fit: BoxFit.cover,
+            const SizedBox(height: 20),
+            photos.isEmpty
+                ? const Center(child: Text('No photos added yet!'))
+                : Expanded(
+                    child: GridView.builder(
+                      itemCount: photos.length,
+                      gridDelegate:
+                          const SliverGridDelegateWithFixedCrossAxisCount(
+                        crossAxisCount: 3,
+                        crossAxisSpacing: 8,
+                        mainAxisSpacing: 8,
+                      ),
+                      itemBuilder: (context, index) {
+                        return Stack(
+                          children: [
+                            Positioned.fill(
+                              child: Image.file(
+                                photos[index],
+                                fit: BoxFit.cover,
+                              ),
+                            ),
+                            Positioned(
+                              top: 0,
+                              right: 0,
+                              child: GestureDetector(
+                                onTap: () {
+                                  setState(() {
+                                    photos.removeAt(index);
+                                  });
+                                },
+                                child:
+                                    const Icon(Icons.delete, color: Colors.red),
+                              ),
+                            ),
+                          ],
+                        );
+                      },
+                    ),
                   ),
-                ),
-                const SizedBox(width: 8),
-                Expanded(
-                  child: Image.network(
-                    'https://', // imag url
-                    height: 60,
-                    fit: BoxFit.cover,
-                  ),
-                ),
-                const SizedBox(width: 8),
-                const Text(
-                  '... View',
-                  style: TextStyle(
-                    fontSize: 16,
-                    fontWeight: FontWeight.bold,
-                    color: Colors.black54,
-                  ),
-                ),
-              ],
-            ),
           ],
         ),
       ),
@@ -273,6 +260,8 @@ class _AddWorkScreenState extends State<AddWorkScreen> {
   }
 }
 
+//
+//
 // View Photo
 //
 class PhotoViewer extends StatelessWidget {
@@ -337,9 +326,6 @@ class PhotoViewer extends StatelessWidget {
     );
   }
 }
-
-//
-//
 
 //new//
 //
