@@ -14,7 +14,8 @@ import 'package:ar_flutter_plugin_flutterflow/models/ar_hittest_result.dart';
 import 'package:vector_math/vector_math_64.dart' as vector;
 import 'package:just_audio/just_audio.dart';
 // import 'home_page.dart';
-// import 'dart:math';
+import 'dart:math'as math;
+import 'package:industry_project/components/tap_animation.dart';
 
 // based on example code from the plugin's git: https://github.com/CariusLars/ar_flutter_plugin/blob/main/example/lib/examples/objectsonplanesexample.dart
 // 3D model of avocado from: https://github.com/KhronosGroup/glTF-Sample-Assets
@@ -32,8 +33,8 @@ class _ARMeasurementState extends State<ARMeasurement> {
   List<ARNode> nodes = []; // to store 3D objects in the AR scene
   List<ARAnchor> anchors = []; // to store the anchors (reference points) in the AR scene
   List<vector.Vector3> anchorPositions = []; // to store the positions of the anchors in the AR scene
-  List<Offset> points = []; // to store the points that the user draws in the scene
-  List<vector.Vector3> polygonVertices = [];
+  // List<Offset> points = []; // to store the points that the user draws in the scene
+  // List<vector.Vector3> polygonVertices = [];
 
   final audioPlayer = AudioPlayer(); // audio player for sound effects for anchor placement confirmation
   late Duration audioDuration; // duration of the anchor placement sound effect
@@ -49,9 +50,10 @@ class _ARMeasurementState extends State<ARMeasurement> {
   void initState() {
     super.initState();
     initAudio(); // init the audio player
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      showInstructionsDialog(context); // display a modal with instructions after the ui has built itself
-    });
+    // INSTEAD OF PAGE INIT, DISPLAY THE MODAL AFTER PLANES HAVE BEEN DETECTED
+    // WidgetsBinding.instance.addPostFrameCallback((_) {
+    //   showInstructionsDialog(context); // display a modal with instructions after the ui has built itself
+    // });
   }
 
   @override
@@ -64,20 +66,46 @@ class _ARMeasurementState extends State<ARMeasurement> {
             child: Stack(children: [
           ARView( // widget to render the AR scene
             onARViewCreated: onARViewCreated,
-            planeDetectionConfig: PlaneDetectionConfig.horizontalAndVertical, // enables detection of both horizontal and vertical planes
+            planeDetectionConfig: PlaneDetectionConfig.horizontal, // enables detection of both horizontal and vertical planes
           ),
           Align(
             alignment: FractionalOffset.bottomCenter,
             child: Row(
                 mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                 children: [
-                  ElevatedButton( // Remove all anchors
-                    onPressed: onRemoveEverything,
-                    child: Text("Remove Everything")
-                  ),
-                    ElevatedButton( // Calculate the polygon area formed by the anchors
+                  TextButton( // Calculate the polygon area formed by the anchors
                     onPressed: calculatePolygonArea,
+                    style: ButtonStyle(
+                      backgroundColor: WidgetStateProperty.all(const Color.fromRGBO(4, 187, 47, 1.0)),
+                      foregroundColor: WidgetStateProperty.all(Colors.black),
+                      textStyle: WidgetStateProperty.all(
+                        const TextStyle(
+                          color: Colors.black, 
+                          fontSize: 16, 
+                        ),
+                      ),
+                    ),
                     child: Text("Calculate Area")
+                  ),
+                  TextButton( // Remove all anchors
+                    onPressed: onRemoveEverything,
+                    style: ButtonStyle(
+                      backgroundColor: WidgetStateProperty.all(Colors.white),
+                      foregroundColor: WidgetStateProperty.all(Colors.black),
+                      textStyle: WidgetStateProperty.all(
+                        const TextStyle(
+                          color: Color.fromRGBO(4, 187, 47, 1.0), 
+                          fontSize: 16, 
+                        ),
+                      ),
+                      // side: WidgetStateProperty.all(
+                      //   const BorderSide(
+                      //     color: Colors.black, // Black border
+                      //     width: 1.0,         // Border width
+                      //   ),
+                      // ),
+                    ),
+                    child: Text("Remove Points")
                   ),
                 ]),
           )
@@ -166,8 +194,11 @@ class _ARMeasurementState extends State<ARMeasurement> {
         return Dialog(
           shape: RoundedRectangleBorder(
             borderRadius:BorderRadius.circular(20.0)),
-            child: Container(
-            constraints: BoxConstraints(maxHeight: 200),
+            child: ConstrainedBox(
+            constraints: const BoxConstraints(
+              maxHeight: 320, 
+              // minWidth: MediaQuery.of(context).size.width * 0.9
+            ),
             child: Center(
               child: Padding(
                 padding: const EdgeInsets.all(12.0),
@@ -179,26 +210,74 @@ class _ARMeasurementState extends State<ARMeasurement> {
                     RichText(
                       textAlign: TextAlign.center,
                       text: const TextSpan(
-                        text:"Outline the area by placing points. Put the points in clockwise or counterclockwise direction.",
+                        text:"Tap the corners of the area.",
                         style: TextStyle(
-                          fontWeight: FontWeight.w400,
-                          fontSize: 16,
+                          fontWeight: FontWeight.w600,
+                          fontSize: 20,
                           color: Colors.black,
                           wordSpacing: 1
                         )
                       ),
                     ),
                     const SizedBox(height: 20),
+                    // The image of the garden plot
+                    Stack(
+                      children: [
+                        // Green outline of the plot
+                        Container(
+                          width: 300,
+                          height: 150,
+                          decoration: const BoxDecoration(
+                            image: DecorationImage(
+                              image: AssetImage('assets/images/garden-plot.png'),
+                              fit: BoxFit.contain,
+                            )
+                          )
+                        ),
+                        // First tree icon
+                        Positioned(
+                          top: 55,
+                          left: 50,
+                          child: Image.asset(
+                            'assets/images/Acacia.png',
+                          )
+                        ),
+                        // Second tree icon
+                        Positioned(
+                          top: 20,
+                          left: 130,
+                          child: Image.asset(
+                            'assets/images/Bamboo.png',
+                          )
+                        ),
+                        // Third tree icon
+                        Positioned(
+                          top: 60,
+                          left: 200,
+                          child: Image.asset(
+                            'assets/images/Evergreen.png',
+                          )
+                        ),
+                        // Fourth tree icon
+                        Positioned(
+                          top: 100,
+                          left: 120,
+                          child: Image.asset(
+                            'assets/images/Large-tree.png',
+                          )
+                        ),
+                        Positioned(
+                          top: 55,
+                          left: 0,
+                          child: PulseAnimation()
+                        )
+                      ],
+                    ),
+                    const SizedBox(height: 20),
                     SizedBox(
                       width: double.infinity, // expand the button to take the full width
                       child: TextButton(
                         onPressed: () {
-                          // UNCOMMENT AND CHANGE NAVIGATOR TO OPEN THE 'ADD WORK' PAGE
-                                    
-                          // Navigator.push(
-                          //   context, 
-                          //   MaterialPageRoute(builder: (context) => const HomePage())
-                          // );
                           Navigator.of(context).pop(); // Close the modal
                         }, 
                         style: ButtonStyle(
@@ -211,7 +290,7 @@ class _ARMeasurementState extends State<ARMeasurement> {
                             ),
                           ),
                         ),
-                        child: const Text('Confirm'),
+                        child: const Text('Next'),
                       ),
                     ),
                   ],
@@ -236,7 +315,7 @@ class _ARMeasurementState extends State<ARMeasurement> {
     this.arSessionManager.onInitialize(
           showFeaturePoints: false,
           showPlanes: true, //  highlight the detected planes in the AR scene
-          customPlaneTexturePath: "Images/triangle.png", //  display a custom texture on detected planes; photo not available
+          // customPlaneTexturePath: "Images/triangle.png", //  display a custom texture on detected planes; photo not available
           showWorldOrigin: false,
           // handlePans: true, // TODO: edit anchor points by dragging
         );
@@ -244,6 +323,18 @@ class _ARMeasurementState extends State<ARMeasurement> {
 
     this.arSessionManager.onPlaneOrPointTap = onPlaneOrPointTapped; // handle taps on detected planes or points
     this.arObjectManager!.onNodeTap = onNodeTapped; // handle taps on 3D models
+    this.arSessionManager.onPlaneDetected = (int planeCount) {
+      if (planeCount > 0) {
+        // Display the modal with instructions on how to measure the area
+        showInstructionsDialog(context);
+        // Ensure that the modal only shows once by running an empty function
+        this.arSessionManager.onPlaneDetected = (int planeCount) {};
+      }
+      
+    };
+
+    // DEBUG LINES
+    // debugLineBetweenPoints();
   }
 
   // Remove all anchors and nodes from the AR scene
@@ -268,120 +359,6 @@ class _ARMeasurementState extends State<ARMeasurement> {
       audioDuration = Duration.zero; // fallback value in case of an error
     }
   }
-
-  // // GESTURE-BASED AREA OUTLINING
-  // void onPanStarted(String nodeName) {
-  //   print("Pan started on node $nodeName");
-  //   // Optional: Begin tracking for drawing lines/polygon
-  // }
-
-  // void onPanChanged(String nodeName) async {
-  //   print("Pan continuing on node $nodeName");
-
-  //   // Obtain the current position of the panned node
-  //   final pannedNode = nodes.firstWhere((node) => node.name == nodeName);
-
-  //   // Optionally: Add intermediate nodes as the user drags
-  //   final position = pannedNode.transform.getTranslation(); // Get current node position
-  //   addPolygonVertex(position); // Custom method to handle vertices
-  // }
-
-  // void onPanEnded(String nodeName, Matrix4 newTransform) {
-  //   print("Pan ended on node $nodeName");
-
-  //   // Add the final position of the node as a vertex
-  //   final finalPosition = newTransform.getTranslation();
-  //   addPolygonVertex(finalPosition);
-
-  //   // Check if the polygon is complete (e.g., 4 vertices for a quadrilateral)
-  //   if (isPolygonComplete()) {
-  //     drawPolygon(); // Custom method to visualize the polygon
-  //   }
-  // }
-
-  // // runs after onPanEnded
-  // void addPolygonVertex(vector.Vector3 position) {
-  //   polygonVertices.add(position);
-
-  //   // Optionally, add visual feedback for the vertex
-  //   addNodeAtPosition(position);
-  // }
-
-  // bool isPolygonComplete() {
-  //   // Define your completion logic, e.g., a certain number of vertices
-  //   return polygonVertices.length >= 3;
-  // }
-
-  // // runs after onPanEnded
-  // void drawPolygon() {
-  //   // Use the vertices to calculate the polygon edges
-  //   for (int i = 0; i < polygonVertices.length; i++) {
-  //     final start = polygonVertices[i];
-  //     final end = polygonVertices[(i + 1) % polygonVertices.length]; // Loop back to the first vertex
-
-  //     addLineBetweenPoints(start, end);
-  //   }
-
-  //   // Optionally, fill the polygon with a semi-transparent plane
-  //   // renderPolygonArea();
-  // }
-
-  // // runs after onPanEnded
-  // void addNodeAtPosition(vector.Vector3 position) async {
-  //   final newNode = ARNode(
-  //     type: NodeType.webGLB, // Use a sphere or small object to represent the vertex
-  //     uri: "https://raw.githubusercontent.com/KhronosGroup/glTF-Sample-Assets/main/Models/Avocado/glTF-Binary/Avocado.glb",
-  //     position: position,
-  //     scale: vector.Vector3(1.00, 1.00, 1.00),
-  //   );
-
-  //   final didAddNode = await arObjectManager.addNode(newNode);
-  //   if (didAddNode != null) {
-  //     nodes.add(newNode);
-  //   }
-  // }
-
-  // void addLineBetweenPoints(vector.Vector3 start, vector.Vector3 end) async {
-  //   // Calculate the midpoint between start and end
-  //   final midPoint = vector.Vector3(
-  //     (start.x + end.x) / 2,
-  //     (start.y + end.y) / 2,
-  //     (start.z + end.z) / 2,
-  //   );
-
-  //   // Calculate the direction vector
-  //   final direction = end - start;
-  //   final length = direction.length; // Get the length of the line
-  //   final normalizedDirection = direction.normalized();
-
-  //   // Calculate the rotation quaternion to align the cylinder/line with the direction
-  //   final rotationQuaternion = vector.Quaternion.fromTwoVectors(vector.Vector3(0, 1, 0), normalizedDirection);
-  //   // Convert Quaternion to Vector4
-  //   final rotation = vector.Vector4(
-  //     rotationQuaternion.x,
-  //     rotationQuaternion.y,
-  //     rotationQuaternion.z,
-  //     rotationQuaternion.w,
-  //   );
-
-  //   // Create a cylinder to represent the line
-  //   final lineNode = ARNode(
-  //     type: NodeType.localGLTF2,
-  //     uri: "scene.gltf",
-  //     scale: vector.Vector3(0.01, length / 2, 0.01), // Scale: radius = 0.01, height = half of length
-  //     position: midPoint,
-  //     rotation: rotation,
-  //   );
-
-  //   // Add the line to the AR scene
-  //   final didAddNode = await arObjectManager.addNode(lineNode);
-  //   if (didAddNode != null) {
-  //     nodes.add(lineNode); // Keep track of the added line
-  //   } else {
-  //     print("Failed to add line node");
-  //   }
-    
-  // }
 
   // Print the number of nodes tapped in the AR scene; not significant for the rest of the code
   Future<void> onNodeTapped(List<String> nodes) async {
@@ -414,10 +391,9 @@ class _ARMeasurementState extends State<ARMeasurement> {
         } catch(e) {
           print("Error playing sound effect: $e");
         }
-        audioPlayer.play(); 
         print("Adding Node to Scene"); 
         this.anchors.add(newAnchor); // add the anchor to the scene
-
+        // drawPolygon(); // add lines between the anchor points
         // Fetch the position of the anchor
         vector.Vector3 position = vector.Vector3(
             singleHitTestResult.worldTransform[12],
@@ -458,6 +434,207 @@ class _ARMeasurementState extends State<ARMeasurement> {
       }*/
     }
   }
+
+  // THE IMPLEMENTATION IS COMMENTED OUT
+  // void drawPolygon() async {
+  //   // // Use the vertices to calculate the polygon edges
+  //   // for (int i = 0; i < anchorPositions.length; i++) {
+  //   //   final start = anchorPositions[i];
+  //   //   final end = anchorPositions[(i + 1) % anchorPositions.length]; // Loop back to the first vertex
+
+  //   //   // addLineBetweenPoints(start, end);
+  //   // }
+
+  //   // Connect the last point to the first to complete the polygon
+  //   if (anchorPositions.length < 3) {
+  //     print("Not enough anchor points to draw a polygon.");
+  //     return;
+  //   }
+
+  //   // Calculate the plane size based on the bounding box of the points
+  //   double minX = anchorPositions.map((v) => v.x).reduce((a, b) => a < b ? a : b);
+  //   double maxX = anchorPositions.map((v) => v.x).reduce((a, b) => a > b ? a : b);
+  //   double minZ = anchorPositions.map((v) => v.z).reduce((a, b) => a < b ? a : b);
+  //   double maxZ = anchorPositions.map((v) => v.z).reduce((a, b) => a > b ? a : b);
+
+  //   double width = maxX - minX;
+  //   double height = maxZ - minZ;
+
+  //   // Center position of the plane
+  //   double centerX = (maxX + minX) / 2;
+  //   double centerZ = (maxZ + minZ) / 2;
+
+  //   final planeMaterial = PlayxMaterial.asset(
+  //     "assets/textures/lit.filmat",
+  //   );
+
+  //   // Create the plane
+  //   Plane plane = Plane(
+  //     id: 1, // ID to uniquely identify the plane
+  //     size: PlayxSize.all(2.0),
+  //     centerPosition: PlayxPosition(x: centerX, y: 0, z: centerZ),
+  //     // normal: PlayxVector(x: 0, y: 1, z: 0), // Plane is horizontal
+  //     material: planeMaterial,
+  //   );
+
+  //   // final lineNode = ARNode(
+  //   //   type: NodeType., // localGLTF2
+  //   //   uri: "https://raw.githubusercontent.com/KhronosGroup/glTF-Sample-Assets/blob/main/Models/GlassVaseFlowers/glTF-Binary/GlassVaseFlowers.glb", // "assets/models/scene.gltf"
+  //   //   scale: vector.Vector3(0.01, length / 2, 0.01), // Scale: radius = 0.01, height = half of length
+  //   //   position: midPoint,
+  //   //   rotation: rotation,
+  //   // );
+
+  //   // Add the line to the AR scene
+  //   // final didAddNode = await arObjectManager.addNode(lineNode);
+  //   // if (didAddNode != null) {
+  //   //   nodes.add(lineNode); // Keep track of the added line
+  //   // } else {
+  //   //   print("Failed to add line node");
+  //   // }
+  // }
+
+  // IMPLEMENTATION COMMENTED OUT
+  void addLineBetweenPoints(vector.Vector3 start, vector.Vector3 end) async {
+    if (start == end) {
+      print("Skipping zero-length line between identical points: $start and $end");
+      return; 
+    }
+    print("Adding line between Point A: $start and Point B: $end");
+
+    // Set Y-coordinate to 0 for a flat plane
+    start.y = 0.0;
+    end.y = 0.0;
+
+    // Calculate the midpoint between start and end
+    final midPoint = vector.Vector3(
+      (start.x + end.x) / 2,
+      0.0,
+      (start.z + end.z) / 2,
+    );
+
+    // Calculate the direction vector
+    // final direction = vector.Vector3(end.x - start.x, 0.0, end.z - start.z);
+    final direction = end - start;
+    final length = direction.length; // Get the length of the line
+    final normalizedDirection = direction.normalized();
+
+    // Calculate the rotation quaternion to align the cylinder/line with the direction
+    // final rotationQuaternion = vector.Quaternion.fromTwoVectors(vector.Vector3(0, 1, 0), normalizedDirection);
+    // final rotationQuaternion = vector.Quaternion.fromTwoVectors(
+    //   vector.Vector3(0, 0, 1), // Align with Blender's 'up' axis which is the z-axis
+    //   vector.Vector3(normalizedDirection.x, 0, normalizedDirection.z) // Flattened direction vector
+    // );
+    // // Convert Quaternion to Vector4
+    // final rotation = vector.Vector4(
+    //   rotationQuaternion.x,
+    //   rotationQuaternion.y,
+    //   rotationQuaternion.z,
+    //   rotationQuaternion.w,
+    // );
+
+    // Calculate the rotation angle around the Y-axis (flat plane alignment)
+    final angle = math.atan2(normalizedDirection.z, normalizedDirection.x);
+
+    final lineRotation = vector.Vector4(0.0, math.sin(angle / 2), 0.0, math.cos(angle / 2)); // Rotation around Y-axis
+
+    // Corrective rotation to align Z-up to Y-up
+    final correctiveRotation = vector.Vector4(0.7071, 0.0, 0.0, 0.7071); // 90 degrees around X-axis
+
+    // Combine rotations (corrective rotation * line rotation)
+    final rotation = multiplyQuaternions(correctiveRotation, lineRotation);
+
+    // Convert the rotation into a quaternion
+    // final rotation = vector.Vector4(0.0, math.sin(angle / 2), 0.0, math.cos(angle / 2));
+
+    print("Midpoint: $midPoint");
+    print("Direction: $normalizedDirection");
+    print("Length: $length");
+    print("Rotation Quaternion: $rotation");
+    print("Angle: $angle (radians), ${angle * (180 / math.pi)} (degrees)");
+
+    // Create a cylinder to represent the line
+    // source for model: https://sketchfab.com/3d-models/cylinder-transparent-tall-artistic-reference-fc47102c6e0745dba4c1b541d08bc89a
+    final lineNode = ARNode(
+      type: NodeType.webGLB, // localGLTF2
+      uri: "https://raw.githubusercontent.com/KhronosGroup/glTF-Sample-Assets/blob/main/Models/GlassVaseFlowers/glTF-Binary/GlassVaseFlowers.glb", // "assets/models/scene.gltf"
+      scale: vector.Vector3(0.01, length / 2, 0.01), // Scale: radius = 0.01, height = half of length
+      position: midPoint,
+      rotation: rotation,
+    );
+
+    // Add the line to the AR scene
+    final didAddNode = await arObjectManager.addNode(lineNode);
+    if (didAddNode != null) {
+      nodes.add(lineNode); // Keep track of the added line
+    } else {
+      print("Failed to add line node");
+    }
+    
+  }
+
+  // IMPLEMENTATION COMMENTED OUT
+  vector.Vector4 multiplyQuaternions(vector.Vector4 q1, vector.Vector4 q2) {
+    final x1 = q1.x, y1 = q1.y, z1 = q1.z, w1 = q1.w;
+    final x2 = q2.x, y2 = q2.y, z2 = q2.z, w2 = q2.w;
+
+    return vector.Vector4(
+      w1 * x2 + x1 * w2 + y1 * z2 - z1 * y2, // x
+      w1 * y2 - x1 * z2 + y1 * w2 + z1 * x2, // y
+      w1 * z2 + x1 * y2 - y1 * x2 + z1 * w2, // z
+      w1 * w2 - x1 * x2 - y1 * y2 - z1 * z2  // w
+    );
+  }
+
+  // IMPLEMENTATION COMMENTED OUT
+  void debugLineBetweenPoints() async {
+    // Define two sets of start and end points for the lines
+    final startA = vector.Vector3(0.0, 0.0, 0.0); // Line 1 Start
+    // final endA = vector.Vector3(1.0, 0.0, 1.0);   // Line 1 End
+
+    // final startB = vector.Vector3(-1.0, 0.0, 0.3); // Line 2 Start
+    // final endB = vector.Vector3(-1.0, 0.0, 1.0);  // Line 2 End
+
+    // Define a larger rotation around the X-axis
+    final angleInRadians = 10 * 3.141592653589793 / 180.0; // Convert degrees to radians
+    final sinHalfAngle = math.sin(angleInRadians / 2);
+    final cosHalfAngle = math.cos(angleInRadians / 2);
+    final rotationA = vector.Vector4(sinHalfAngle, 0.0, 0.0, cosHalfAngle);
+    final testRotation = vector.Vector4(0.0, 0.259, 0.0, 0.966);
+    // final rotationB = vector.Vector4(0.0, 0.0, 0.0, 0.0); 
+
+    final lineNodeA = ARNode(
+      type: NodeType.webGLB, // localGLTF2
+      uri: "https://raw.githubusercontent.com/KhronosGroup/glTF-Sample-Assets/main/Models/GlassVaseFlowers/glTF-Binary/GlassVaseFlowers.glb", // "assets/models/scene.gltf"
+      scale: vector.Vector3(0.1, 0.4, 0.1), // Scale: radius = 0.01, height = half of length
+      position: startA,
+      rotation: testRotation,
+    );
+
+    // final lineNodeB = ARNode(
+    //   type: NodeType.localGLTF2,
+    //   uri: "assets/models/scene.gltf",
+    //   scale: vector.Vector3(0.01, 1.00, 0.01), // Scale: radius = 0.01, height = half of length
+    //   position: startB,
+    //   rotation: rotationB,
+    // );
+
+    // Add the lines to the AR scene
+    final didAddNodeA = await arObjectManager.addNode(lineNodeA);
+    if (didAddNodeA != null) {
+      nodes.add(lineNodeA); // Keep track of the added line
+    } else {
+      print("Failed to add line node A");
+    }
+
+    // final didAddNodeB = await arObjectManager.addNode(lineNodeB);
+    // if (didAddNodeB != null) {
+    //   nodes.add(lineNodeB); // Keep track of the added line
+    // } else {
+    //   print("Failed to add line node B");
+    // }
+  }
+
   // Calculate polygon area
   void calculatePolygonArea() {
     if (anchorPositions.length < 3) {
@@ -490,42 +667,3 @@ class _ARMeasurementState extends State<ARMeasurement> {
     return (sum1 - sum2).abs() * 0.5;
   }
 }
-
-// class PolygonPainter extends CustomPainter {
-//   final List<Offset> points;
-
-//   PolygonPainter({required this.points});
-
-//   @override
-//   void paint(Canvas canvas, Size size) {
-//     final paint = Paint()
-//       ..color = Colors.blue
-//       ..style = PaintingStyle.stroke
-//       ..strokeWidth = 2.0;
-
-//     final fillPaint = Paint()
-//       ..color = Colors.blue.withOpacity(0.2)
-//       ..style = PaintingStyle.fill;
-
-//     if (points.isNotEmpty) {
-//       // Draw lines
-//       Path path = Path()..moveTo(points[0].dx, points[0].dy);
-//       for (var point in points) {
-//         path.lineTo(point.dx, point.dy);
-//       }
-
-//       // If polygon is closed, fill it
-//       if (points.first == points.last && points.length > 2) {
-//         path.close();
-//         canvas.drawPath(path, fillPaint);
-//       }
-
-//       canvas.drawPath(path, paint);
-//     }
-//   }
-
-//   @override
-//   bool shouldRepaint(covariant CustomPainter oldDelegate) {
-//     return true;
-//   }
-// }

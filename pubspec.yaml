@@ -33,6 +33,7 @@ flutter:
     - assets/images/
     - assets/models/
     - assets/sounds/
+    - assets/textures/
 
   # fonts:
   #   - family: Schyler
