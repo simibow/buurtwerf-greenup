@@ -1,0 +1,15 @@
+repos:
+  #  - repo: https://github.com/Cretezy/flutter-format-pre-commit
+  #    rev: "35be2187259c39889e2ac1936399b8a1ae6a5a00"
+  #    hooks:
+  #      - id: flutter-format
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v2.3.0
+    hooks:
+      - id: check-yaml
+      - id: end-of-file-fixer
+      - id: trailing-whitespace
+  - repo: https://github.com/dluksza/flutter-analyze-pre-commit
+    rev: "4afcaa82fc368d40d486256bf4edba329bf667bb"
+    hooks:
+      - id: flutter-analyze
