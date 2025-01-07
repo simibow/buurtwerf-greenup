@@ -129,6 +129,7 @@ class _BiodiversityDetailPageState extends State<BiodiversityDetailPage> {
                               tooltipBehavior: _tooltip,
                               series: <CartesianSeries<_ChartData, String>>[
                                   BarSeries<_ChartData, String>(
+                                      width: 0.4,
                                       dataSource: data,
                                       xValueMapper: (_ChartData data, _) =>
                                           data.x,
