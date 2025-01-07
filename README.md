@@ -89,8 +89,8 @@ defined in the `.gitlab-ci.yml` file.
 The pipeline consists of the following stages:
 
 1. **Pre-Commit**: Run before each commit.([How to use](https://pre-commit.com/))
-    * **Format Check**: Checks if the code is formatted correctly.
-    * **Analyze Check**: Checks if the code is analyzed correctly.
+    * **Format Check**: Checks if the code is formatted correctly ✅.
+    * **Analyze Check**: Checks if the code is analyzed correctly 🔍.
 
 2. **Commit Cycle**: Run after each commit on develop branch.
     * **Static Analysis**: Runs static analysis 📊.
