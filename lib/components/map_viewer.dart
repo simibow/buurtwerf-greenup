@@ -31,7 +31,6 @@ class _MapViewerState extends State<MapViewer> {
           widget.workPointList.value[i].longitude));
     }
     await Future.delayed(const Duration(seconds: 1));
-    print(_latLngList);
     // setState(() {
     _markers = _latLngList
         .map((point) => Marker(

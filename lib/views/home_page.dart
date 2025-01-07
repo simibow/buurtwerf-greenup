@@ -7,7 +7,7 @@ import 'package:industry_project/components/biodiversity_card.dart';
 import 'package:industry_project/components/map_viewer.dart';
 import 'package:industry_project/dto/work_dto.dart';
 import 'package:industry_project/utils/app_colors.dart';
-import 'package:industry_project/views/add_work_page.dart';
+import 'package:industry_project/views/add_work_slider_page.dart';
 import 'package:industry_project/views/map_page.dart';
 
 class HomePage extends StatefulWidget {
@@ -23,8 +23,8 @@ class _HomePageState extends State<HomePage>
 
   /// Boolean value notifier to check if the data is loaded
   final ValueNotifier<bool> _isLoaded = ValueNotifier<bool>(false);
-  String _totalArea = "18.63";
-  String _totalTiles = "207";
+  final String _totalArea = "18.63";
+  final String _totalTiles = "207";
 
   /// List of work points
   ValueNotifier<List<WorkDto>> _workPointList =
@@ -41,7 +41,6 @@ class _HomePageState extends State<HomePage>
         await _addWork("Van Beethovenlaan 70, 5654 ED Eindhoven, Nederland"));
     oldList.add(
         await _addWork("Jan Hollanderstraat 73, 5654 DR Eindhoven, Nederland"));
-    print(oldList);
     setState(() {
       _workPointList = ValueNotifier<List<WorkDto>>([]);
     });
@@ -186,7 +185,7 @@ class _HomePageState extends State<HomePage>
                     });
                     Navigator.push(context,
                         MaterialPageRoute(builder: (context) {
-                      return AddWorkPage(
+                      return AddWorkSliderPage(
                         list: _workPointList,
                       );
                     })).then((value) {

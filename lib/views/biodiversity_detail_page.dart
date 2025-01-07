@@ -52,11 +52,12 @@ class _BiodiversityDetailPageState extends State<BiodiversityDetailPage> {
       height: MediaQuery.of(context).size.height,
       width: MediaQuery.of(context).size.width,
       decoration: const BoxDecoration(
-          gradient: LinearGradient(
-        colors: [AppColors.topLinearGradient, AppColors.bottomLinearGradient],
-        begin: Alignment.topCenter,
-        end: Alignment.bottomCenter,
-      )),
+        gradient: LinearGradient(
+          colors: [AppColors.topLinearGradient, AppColors.bottomLinearGradient],
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+        ),
+      ),
       child: Scaffold(
         appBar: AppBar(
           backgroundColor: Colors.transparent,

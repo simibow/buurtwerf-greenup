@@ -1,0 +1,192 @@
+// All rights reserved
+// Monikode Mobile Solutions and Draw Your Fight
+// Created by MoniK on 2024.
+import 'dart:math';
+
+import 'package:components_toolbox/components_toolbox.dart';
+import 'package:flutter/material.dart';
+import 'package:industry_project/dto/work_dto.dart';
+import 'package:industry_project/utils/app_colors.dart';
+import 'package:industry_project/views/add_work_page.dart';
+
+class AddWorkSliderPage extends StatefulWidget {
+  final ValueNotifier<List<WorkDto>> list;
+
+  const AddWorkSliderPage({super.key, required this.list});
+
+  @override
+  State<AddWorkSliderPage> createState() => _AddWorkSliderPageState();
+}
+
+class _AddWorkSliderPageState extends State<AddWorkSliderPage> {
+  final AppDelegate _appDelegate = AppDelegate.getInstance();
+  double _numberOfTiles = 0;
+  List<double> _randomList = [];
+
+  @override
+  void initState() {
+    super.initState();
+    _randomList = List.generate(20, (index) => Random().nextDouble() * 20);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      height: MediaQuery.of(context).size.height,
+      width: MediaQuery.of(context).size.width,
+      decoration: const BoxDecoration(
+        gradient: LinearGradient(
+          colors: [AppColors.topLinearGradient, AppColors.bottomLinearGradient],
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+        ),
+      ),
+      child: Scaffold(
+        backgroundColor: _appDelegate.getColor("Background"),
+        extendBodyBehindAppBar: true,
+        appBar: AppBar(
+          backgroundColor: Colors.transparent,
+          surfaceTintColor: AppColors.bottomLinearGradient,
+          elevation: 0,
+          title: const AutoText(
+            "Number of tiles removed",
+            fontSize: 24,
+            fontWeight: FontWeight.bold,
+          ),
+          leading: IconButton(
+            onPressed: () {
+              Navigator.of(context).pop();
+            },
+            icon: Icon(Icons.arrow_back_ios,
+                color: _appDelegate.getColor("Text")),
+          ),
+        ),
+        body: Container(
+          height: MediaQuery.of(context).size.height,
+          width: MediaQuery.of(context).size.width,
+          decoration: const BoxDecoration(
+            gradient: LinearGradient(
+              colors: [
+                AppColors.topLinearGradient,
+                AppColors.bottomLinearGradient
+              ],
+              begin: Alignment.topCenter,
+              end: Alignment.bottomCenter,
+            ),
+          ),
+          child: SafeArea(
+            child: SingleChildScrollView(
+              child: AutoScaleAnimatedColumn(
+                verticalSpacing: MediaQuery.of(context).size.height * 0.01,
+                items: [
+                  Center(
+                    child: AutoText(
+                      _numberOfTiles.toInt().toString(),
+                      fontWeight: FontWeight.bold,
+                      fontSize: 48,
+                      textColor: _appDelegate.getColor("Dark"),
+                    ),
+                  ),
+                  SizedBox(
+                    width: 300,
+                    height: MediaQuery.of(context).size.height * 0.46,
+                    child: Stack(
+                      alignment: Alignment.bottomCenter,
+                      children: [
+                        for (var i = 0; i < _numberOfTiles; i++)
+                          Positioned(
+                              bottom:
+                                  i * MediaQuery.of(context).size.width * 0.028,
+                              left: i == 0
+                                  ? 75
+                                  : i % 2 == 0
+                                      ? 30 + _randomList[i]
+                                      : 75 + _randomList[i],
+                              child: Image.asset(
+                                "assets/images/tile_removed.png",
+                                width: 150,
+                              ))
+                      ],
+                    ),
+                  ),
+                  Column(
+                    children: [
+                      Stack(
+                        children: [
+                          Positioned(
+                            left: 25,
+                            top: 6,
+                            child: RoundedContainer(
+                              width: MediaQuery.of(context).size.width - 48,
+                              height: 48,
+                              radius: 50,
+                              color: _appDelegate.getColor("Dark"),
+                              child: const SizedBox(),
+                            ),
+                          ),
+                          SliderTheme(
+                            data: SliderThemeData(
+                              thumbColor: _appDelegate.getColor("Dark"),
+                              trackShape: const RoundedRectSliderTrackShape(),
+                              trackHeight: 36,
+                              thumbShape: const RoundSliderThumbShape(
+                                enabledThumbRadius: 15,
+                              ),
+                              rangeTrackShape:
+                                  const RoundedRectRangeSliderTrackShape(),
+                              activeTrackColor: AppColors.green,
+                              inactiveTrackColor: AppColors.green,
+                              overlayShape: const RoundSliderOverlayShape(
+                                  overlayRadius: 30),
+                            ),
+                            child: Slider(
+                              value: _numberOfTiles,
+                              min: 0,
+                              max: 20,
+                              onChanged: (value) {
+                                setState(() {
+                                  _numberOfTiles = value.toInt().toDouble();
+                                });
+                              },
+                            ),
+                          ),
+                        ],
+                      ),
+                      AutoText(
+                          "Area: ${(_numberOfTiles.toInt() * 0.09).toStringAsPrecision(2)} m²"),
+                      SizedBox(
+                        height: 50,
+                        child: Image.asset(
+                          "assets/images/grass_area.png",
+                          width: _numberOfTiles.toInt() *
+                              MediaQuery.of(context).size.width *
+                              0.008,
+                        ),
+                      ),
+                    ],
+                  ),
+                  RoundedButton(
+                    text: "Add information",
+                    color: _appDelegate.getColor("Dark"),
+                    textColor: Colors.white,
+                    shadow: CustomShadows.regular,
+                    onPressed: () {
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (context) => AddWorkPage(
+                            list: widget.list,
+                          ),
+                        ),
+                      );
+                    },
+                  )
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
