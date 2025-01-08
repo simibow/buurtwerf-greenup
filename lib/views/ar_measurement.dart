@@ -16,6 +16,7 @@ import 'package:just_audio/just_audio.dart';
 // import 'home_page.dart';
 import 'dart:math'as math;
 import 'package:industry_project/components/tap_animation.dart';
+import 'package:industry_project/components/tap_sequence_animation.dart';
 
 // based on example code from the plugin's git: https://github.com/CariusLars/ar_flutter_plugin/blob/main/example/lib/examples/objectsonplanesexample.dart
 // 3D model of avocado from: https://github.com/KhronosGroup/glTF-Sample-Assets
@@ -39,6 +40,16 @@ class _ARMeasurementState extends State<ARMeasurement> {
   final audioPlayer = AudioPlayer(); // audio player for sound effects for anchor placement confirmation
   late Duration audioDuration; // duration of the anchor placement sound effect
 
+  List<bool> _visibility = []; // Tracks visibility of each tap animation
+  int _currentIndex = 0; // the currently visible tap animation
+
+  final List<Offset> positions = [ // positions for the tap animations in the instructions modal (second page)
+    Offset(0, 55),
+    Offset(20, 10),
+    Offset(150, 60),
+    Offset(120, 100),
+  ];
+
   @override
   void dispose() {
     super.dispose();
@@ -50,6 +61,7 @@ class _ARMeasurementState extends State<ARMeasurement> {
   void initState() {
     super.initState();
     initAudio(); // init the audio player
+    _visibility = List.generate(positions.length, (_) => false); // init visibility for each tap animation
     // INSTEAD OF PAGE INIT, DISPLAY THE MODAL AFTER PLANES HAVE BEEN DETECTED
     // WidgetsBinding.instance.addPostFrameCallback((_) {
     //   showInstructionsDialog(context); // display a modal with instructions after the ui has built itself
@@ -110,6 +122,22 @@ class _ARMeasurementState extends State<ARMeasurement> {
                 ]),
           )
         ])));
+  }
+
+  void _startAnimationSequence() {
+    Timer.periodic(Duration(seconds: 2), (timer) {
+      setState(() {
+        // Hide the previous circle
+        _visibility[_currentIndex] = false;
+
+        // Show the next circle
+        _currentIndex = (_currentIndex + 1) % positions.length;
+        _visibility[_currentIndex] = true;
+
+        print("Current Index: $_currentIndex, Visibility: $_visibility");
+        print("Positions: $positions");
+      });
+    });
   }
 
   // Modal for confirming the measured area
@@ -279,6 +307,11 @@ class _ARMeasurementState extends State<ARMeasurement> {
                       child: TextButton(
                         onPressed: () {
                           Navigator.of(context).pop(); // Close the modal
+                          showSecondInstructionsDialog(context); // Show the next instructions modal
+                          // Future.delayed(Duration(milliseconds: 500), () {
+                          //   _startAnimationSequence(); // ensure the widget for the modal is built before staring the animation
+                          // });
+                          //_startAnimationSequence(); // Start clockwise tap animation
                         }, 
                         style: ButtonStyle(
                           backgroundColor: WidgetStateProperty.all(const Color.fromRGBO(4, 187, 47, 1.0)),
@@ -299,7 +332,170 @@ class _ARMeasurementState extends State<ARMeasurement> {
             ),
           ),
         );
-    });
+      }
+    );
+  }
+
+  showSecondInstructionsDialog(BuildContext context){
+    showDialog(
+      context: context,
+      builder: (BuildContext context) {
+        return Dialog(
+          shape: RoundedRectangleBorder(
+            borderRadius:BorderRadius.circular(20.0)),
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(
+                maxHeight: 320, 
+                maxWidth: 400,
+                // minWidth: MediaQuery.of(context).size.width * 0.9
+              ),
+              child: Center(
+                child: Padding(
+                  padding: const EdgeInsets.all(12.0),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.center, // center horizontally
+                    mainAxisAlignment: MainAxisAlignment.center, // center vertically
+                    mainAxisSize: MainAxisSize.min, // take only the necessary height
+                    children: [
+                      RichText(
+                        textAlign: TextAlign.center,
+                        text: const TextSpan(
+                          text:"Place the points in clockwise or counterclockwise direction.",
+                          style: TextStyle(
+                            fontWeight: FontWeight.w600,
+                            fontSize: 20,
+                            color: Colors.black,
+                            wordSpacing: 1
+                          )
+                        ),
+                      ),
+                      const SizedBox(height: 20),
+                      // The image of the garden plot
+                      Stack(
+                        clipBehavior: Clip.none, // Ensure no clipping
+                        children: [
+                          // Green outline of the plot
+                          Container(
+                            width: 300,
+                            height: 150,
+                            decoration: const BoxDecoration(
+                              image: DecorationImage(
+                                image: AssetImage('assets/images/garden-plot.png'),
+                                fit: BoxFit.contain,
+                              )
+                            )
+                          ),
+                          // First tree icon
+                          Positioned(
+                            top: 55,
+                            left: 50,
+                            child: Image.asset(
+                              'assets/images/Acacia.png',
+                            )
+                          ),
+                          // Second tree icon
+                          Positioned(
+                            top: 20,
+                            left: 130,
+                            child: Image.asset(
+                              'assets/images/Bamboo.png',
+                            )
+                          ),
+                          // Third tree icon
+                          Positioned(
+                            top: 60,
+                            left: 200,
+                            child: Image.asset(
+                              'assets/images/Evergreen.png',
+                            )
+                          ),
+                          // Fourth tree icon
+                          Positioned(
+                            top: 100,
+                            left: 120,
+                            child: Image.asset(
+                              'assets/images/Large-tree.png',
+                            )
+                          ),
+                          Positioned(
+                            top: 0,
+                            left: 0,
+                            child: SizedBox(
+                              width: 300,
+                              height: 200,
+                              child: PulseSequenceAnimation()
+                            )
+                          )
+                          // Positioned( // temporarily here for testing
+                          //   top: 55,
+                          //   left: 0,
+                          //   child: Visibility(
+                          //     visible: true, // Force visibility
+                          //     child: PulseAnimation(),
+                          //   ),
+                          // ),
+                          // Pulsating circles using the PulseAnimation component
+                          // ...positions.asMap().entries.map((entry) {
+                          //   int index = entry.key;
+                          //   Offset position = entry.value;
+                          //   // print('visibility in the map: ${_visibility[index]}');
+                          //   // print('position in the map: $position');
+                          //   // print('index is $index');
+                          //   // print('position is $position');
+                          //   // print('currently visible animation index shoukd be ${visibilityStates[index]}');
+
+                      
+                          //   return Positioned(
+                          //     top: 55 + (index * 20.0), // position.dy
+                          //     left: 0 + (index * 20.0),
+                          //     child: Visibility(
+                          //       visible: visibilityStates[index], // _visibility[index]
+                          //       child: PulseAnimation(), 
+                          //     ),
+                          //   );
+                          //   // return Positioned( // temporarily replace the animation with a container
+                          //   //   top: position.dy,
+                          //   //   left: position.dx,
+                          //   //   child: Visibility(
+                          //   //     visible: _visibility[index],
+                          //   //     child: Container(
+                          //   //       width: 30,
+                          //   //       height: 30,
+                          //   //       color: Colors.red,
+                          //   //     ),
+                          //   //   ),
+                          //   // );
+                          // }),
+                        ],
+                      ),
+                      const SizedBox(height: 20),
+                      SizedBox(
+                        width: double.infinity, // expand the button to take the full width
+                        child: TextButton(
+                          onPressed: () {
+                            Navigator.of(context).pop(); // Close the modal
+                          }, 
+                          style: ButtonStyle(
+                            backgroundColor: WidgetStateProperty.all(const Color.fromRGBO(4, 187, 47, 1.0)),
+                            foregroundColor: WidgetStateProperty.all(Colors.black),
+                            textStyle: WidgetStateProperty.all(
+                              const TextStyle(
+                                color: Colors.black, 
+                                fontSize: 16, 
+                              ),
+                            ),
+                          ),
+                          child: const Text('Got it'),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+      );
+    }      
+    );
   }
 
   // Initialize the ARSessionManager, ARObjectManager and ARAnchorManager
