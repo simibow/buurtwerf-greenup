@@ -2,15 +2,39 @@ import 'package:flutter/material.dart';
 import 'plot_screen.dart';
 import 'main.dart';
 import 'package:share_plus/share_plus.dart';
+import 'dart:async';
+import 'dart:io';
+import 'package:path_provider/path_provider.dart';
+import 'package:flutter/services.dart';
 
+// This page allows the user to share certain data onto different social media channels/messages etc.
 class ShareToSocials extends StatefulWidget {
   const ShareToSocials({super.key});
 
   @override
   State<ShareToSocials> createState() => _ShareToSocialsState();
 }
-
 class _ShareToSocialsState extends State<ShareToSocials> {
+ // When clicked, the passed data gets shared through the device's sharing system
+  Future<void> _shareContent(String imagePath) async {
+  
+      // Get the app's temporary directory, otherwise it is not possible to upload image
+      final directory = await getTemporaryDirectory();
+
+      // Load the asset from the app's bundle
+      final ByteData data = await rootBundle.load(imagePath);
+      final List<int> bytes = data.buffer.asUint8List();
+
+      // Write the bytes to a file in the temporary directory
+      // assets are read-only and cannot be shared directly from the asset bundle
+      final File file = File('${directory.path}/${imagePath.split('/').last}'); // Dynamically extract the file name
+      await file.writeAsBytes(bytes);
+
+      // Share the file
+      final result = await Share.shareXFiles([XFile(file.path)], text: 'Check this out');
+  }
+
+
    @override
   Widget build(BuildContext context) {
     
@@ -83,7 +107,9 @@ class _ShareToSocialsState extends State<ShareToSocials> {
                         child: Image.asset('assets/tile.png'),
                       ),
 
-                      ElevatedButton(onPressed: (){},
+                      ElevatedButton(onPressed: (){
+                        _shareContent('assets/flower1.png'); // Pass which data should be shared 
+                      },
                        
                        style: ElevatedButton.styleFrom(
                         
@@ -124,7 +150,7 @@ class _ShareToSocialsState extends State<ShareToSocials> {
                   padding: const EdgeInsets.all(8.0),
                   child: Column(
                     children: [
-                      Text('Work of the month', 
+                      Text('Work of the year', 
                         textAlign: TextAlign.left,
                         style: 
                           TextStyle(
@@ -139,7 +165,9 @@ class _ShareToSocialsState extends State<ShareToSocials> {
                         child: Image.asset('assets/tile.png'),
                       ),
 
-                      ElevatedButton(onPressed: (){},
+                      ElevatedButton(onPressed: (){
+                        _shareContent('assets/tile.png'); // Pass which data should be shared 
+                      } ,
                        
                        style: ElevatedButton.styleFrom(
                         
@@ -192,10 +220,12 @@ class _ShareToSocialsState extends State<ShareToSocials> {
 
                       Padding(
                         padding: const EdgeInsets.all(15.0),
-                        child: Image.asset('assets/tile.png'),
+                        child: Image.asset('assets/flower1.png'),
                       ),
 
-                      ElevatedButton(onPressed: (){ Share.share('Bye');}, // Find the way to share the content that we want
+                      ElevatedButton(onPressed: (){ 
+                        _shareContent('assets/flower1.png'); // Pass which data should be shared 
+                      }, // Find the way to share the content that we want
                        
                        style: ElevatedButton.styleFrom(
                         
