@@ -2,6 +2,7 @@
 // Monikode Mobile Solutions and Draw Your Fight
 // Created by MoniK on 2024.
 import 'package:components_toolbox/components_toolbox.dart';
+import 'package:components_toolbox/utils/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:industry_project/components/biodiversity_slice.dart';
 import 'package:industry_project/utils/app_colors.dart';
@@ -61,8 +62,8 @@ class _BiodiversityDetailPageState extends State<BiodiversityDetailPage> {
       child: Scaffold(
         appBar: AppBar(
           backgroundColor: Colors.transparent,
-          title: const AutoText(
-            "Biodiversity",
+          title: AutoText(
+            "biodiversity".tr(context),
             fontSize: 24,
             fontWeight: FontWeight.bold,
           ),
@@ -107,15 +108,15 @@ class _BiodiversityDetailPageState extends State<BiodiversityDetailPage> {
                       BiodiversitySlice(
                         icons: widget.icons,
                         crossAxisCount: widget.crossAxisCount,
-                        size: MediaQuery.of(context).size.width * 0.6,
+                        size: MediaQuery.of(context).size.width * 0.4,
                       ),
                       const SizedBox(height: 16),
-                      const AutoText(
-                        "Most Planted",
+                      AutoText(
+                        "most_planted".tr(context),
                         fontWeight: FontWeight.w500,
                         fontSize: 20,
                       ),
-                      const AutoText("Shown in number of unique plants."),
+                      AutoText("number_unique_plant".tr(context)),
                       max == -1
                           ? Center(
                               child: CircularProgressIndicator(

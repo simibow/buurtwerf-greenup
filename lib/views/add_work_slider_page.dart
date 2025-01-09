@@ -4,6 +4,7 @@
 import 'dart:math';
 
 import 'package:components_toolbox/components_toolbox.dart';
+import 'package:components_toolbox/utils/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:industry_project/dto/work_dto.dart';
 import 'package:industry_project/utils/app_colors.dart';
@@ -48,8 +49,8 @@ class _AddWorkSliderPageState extends State<AddWorkSliderPage> {
           backgroundColor: Colors.transparent,
           surfaceTintColor: AppColors.bottomLinearGradient,
           elevation: 0,
-          title: const AutoText(
-            "Number of tiles removed",
+          title: AutoText(
+            "number_of_tiles".tr(context),
             fontSize: 24,
             fontWeight: FontWeight.bold,
           ),
@@ -153,7 +154,11 @@ class _AddWorkSliderPageState extends State<AddWorkSliderPage> {
                         ],
                       ),
                       AutoText(
-                          "Area: ${(_numberOfTiles.toInt() * 0.09).toStringAsPrecision(2)} m²"),
+                        "area_greened".trWithArg(context, {
+                          "area": (_numberOfTiles.toInt() * 0.09)
+                              .toStringAsPrecision(2)
+                        }),
+                      ),
                       SizedBox(
                         height: 50,
                         child: Image.asset(
@@ -166,7 +171,7 @@ class _AddWorkSliderPageState extends State<AddWorkSliderPage> {
                     ],
                   ),
                   RoundedButton(
-                    text: "Add information",
+                    text: "add_information".tr(context),
                     color: _appDelegate.getColor("Dark"),
                     textColor: Colors.white,
                     shadow: CustomShadows.regular,
