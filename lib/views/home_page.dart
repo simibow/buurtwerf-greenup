@@ -1,14 +1,16 @@
 // All rights reserved
 
 import 'package:components_toolbox/components_toolbox.dart';
+import 'package:components_toolbox/utils/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:geocoding/geocoding.dart';
 import 'package:industry_project/components/biodiversity_card.dart';
 import 'package:industry_project/components/map_viewer.dart';
 import 'package:industry_project/dto/work_dto.dart';
 import 'package:industry_project/utils/app_colors.dart';
-import 'package:industry_project/views/add_work_slider_page.dart';
+import 'package:industry_project/views/add_work_input_options.dart';
 import 'package:industry_project/views/map_page.dart';
+import 'package:translator/translator.dart';
 
 class HomePage extends StatefulWidget {
   const HomePage({super.key});
@@ -25,6 +27,8 @@ class _HomePageState extends State<HomePage>
   final ValueNotifier<bool> _isLoaded = ValueNotifier<bool>(false);
   final String _totalArea = "18.63";
   final String _totalTiles = "207";
+
+  GoogleTranslator translator = GoogleTranslator();
 
   /// List of work points
   ValueNotifier<List<WorkDto>> _workPointList =
@@ -110,8 +114,8 @@ class _HomePageState extends State<HomePage>
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        const AutoText(
-                          "Hello !",
+                        AutoText(
+                          "home_title".tr(context),
                           fontSize: 32,
                           fontWeight: FontWeight.bold,
                         ),
@@ -124,8 +128,8 @@ class _HomePageState extends State<HomePage>
                             })
                       ],
                     ),
-                    const AutoText(
-                      "You’ve got this !",
+                    AutoText(
+                      "home_sub".tr(context),
                       fontSize: 32,
                       fontWeight: FontWeight.bold,
                       fontFamily: "Figtree",
@@ -160,7 +164,8 @@ class _HomePageState extends State<HomePage>
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           AutoText(
-                            "$_totalTiles tiles",
+                            "nb_tiles"
+                                .trWithArg(context, {"tiles": _totalTiles}),
                             fontSize: 24,
                             fontWeight: FontWeight.bold,
                             textColor: _appDelegate.getColor("Dark"),
@@ -175,7 +180,7 @@ class _HomePageState extends State<HomePage>
               ),
               Center(
                 child: RoundedButton(
-                  text: "Add new Work️",
+                  text: "add_work".tr(context),
                   shadow: CustomShadows.regular,
                   textColor: Colors.white,
                   color: _appDelegate.getColor("Dark"),
@@ -185,7 +190,7 @@ class _HomePageState extends State<HomePage>
                     });
                     Navigator.push(context,
                         MaterialPageRoute(builder: (context) {
-                      return AddWorkSliderPage(
+                      return AddWorkInputOptions(
                         list: _workPointList,
                       );
                     })).then((value) {
@@ -208,7 +213,7 @@ class _HomePageState extends State<HomePage>
                           fontWeight: FontWeight.bold,
                         ),
                         RoundedButton(
-                          text: "show history",
+                          text: "show_history".tr(context),
                           width: 120,
                           height: 24,
                           color: _appDelegate.getColor("AppBar"),
@@ -250,10 +255,10 @@ class _HomePageState extends State<HomePage>
                               )
                             ])
                           : _isLoaded.value
-                              ? const Center(
-                                  child: AutoText("No works found 😓"))
-                              : const Center(
-                                  child: AutoText("Map is loading...")),
+                              ? Center(
+                                  child: AutoText("no_work_found".tr(context)))
+                              : Center(
+                                  child: AutoText("map_loading".tr(context))),
                     ),
                   ],
                 ),
@@ -263,18 +268,17 @@ class _HomePageState extends State<HomePage>
                 child: SpacedColumn(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const AutoText(
-                      "Biodiversity",
+                    AutoText(
+                      "biodiversity".tr(context),
                       fontSize: 24,
                       fontWeight: FontWeight.bold,
                     ),
-                    const AutoText(
-                      "Read more on the plants’ effects.",
+                    AutoText(
+                      "more_plant_long".tr(context),
                     ),
                     BiodiversityCard(
-                      title: "Oxygen-rich",
-                      description:
-                          "These plants produce significantly more oxygen than others.",
+                      title: "oxygen".tr(context),
+                      description: "oxygen_description".tr(context),
                       numberOfPlant: 1222,
                       icons: [
                         ImageIcon(
@@ -303,8 +307,8 @@ class _HomePageState extends State<HomePage>
                       ],
                     ),
                     BiodiversityCard(
-                      title: "BEE-FRIENDLY",
-                      description: "These plants attract bees.",
+                      title: "bee".tr(context),
+                      description: "bee_description".tr(context),
                       numberOfPlant: 4737,
                       crossAxisCount: 3,
                       icons: [
@@ -342,8 +346,8 @@ class _HomePageState extends State<HomePage>
                       ],
                     ),
                     BiodiversityCard(
-                      title: "EDIBLE",
-                      description: "These plants are edible.",
+                      title: "edible".tr(context),
+                      description: "edible_description".tr(context),
                       numberOfPlant: 234,
                       icons: [
                         ImageIcon(

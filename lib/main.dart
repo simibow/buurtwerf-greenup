@@ -1,5 +1,7 @@
 import 'package:components_toolbox/components_toolbox.dart';
+import 'package:components_toolbox/utils/app_localizations.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:industry_project/views/home_page.dart';
 
 Future<void> initColors() async {
@@ -17,9 +19,11 @@ Future<void> initColors() async {
   await AppDelegate.getInstance().setStoredAppearance();
 }
 
-void main() {
+Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   initColors();
+  AppDelegate.getInstance().localesString.value =
+      await AppLocalizations.getSupportedLocales([]);
   runApp(const MyApp());
 }
 
@@ -30,6 +34,22 @@ class MyApp extends StatelessWidget {
   Widget build(BuildContext context) {
     return MaterialApp(
       title: 'Industry Project',
+      supportedLocales: AppDelegate.getInstance().locale.value,
+      localizationsDelegates: const [
+        AppLocalizations.delegate,
+        GlobalMaterialLocalizations.delegate,
+        GlobalWidgetsLocalizations.delegate,
+        GlobalCupertinoLocalizations.delegate,
+      ],
+      localeResolutionCallback: (deviceLocale, supportedLocales) {
+        for (var locale in supportedLocales) {
+          if (deviceLocale != null &&
+              deviceLocale.languageCode == locale.languageCode) {
+            return deviceLocale;
+          }
+        }
+        return supportedLocales.first;
+      },
       theme: ThemeData(
         colorScheme: ColorScheme.fromSeed(seedColor: Colors.deepPurple),
         useMaterial3: true,
