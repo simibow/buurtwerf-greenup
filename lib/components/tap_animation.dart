@@ -21,11 +21,11 @@ class _PulseAnimationState extends State<PulseAnimation>
       duration: Duration(seconds: 2), // Full animation duration
     ); 
 
-    _scaleAnimation = Tween<double>(begin: 0.4, end: 1.1).animate(
+    _scaleAnimation = Tween<double>(begin: 0.4, end: 1.1).animate( // start with a small circle and increase its scale
       CurvedAnimation(parent: _controller, curve: Curves.ease),
     );
 
-    _opacityAnimation = Tween<double>(begin: 1.0, end: 0.0).animate(
+    _opacityAnimation = Tween<double>(begin: 1.0, end: 0.0).animate( // start with full opacity and become transparent
       CurvedAnimation(parent: _controller, curve: Curves.easeInOut),
     );
 
@@ -38,6 +38,7 @@ class _PulseAnimationState extends State<PulseAnimation>
     super.dispose();
   }
 
+  // widget for creating the tap animation
   Widget _buildCircle(
     double radius, double opacity, Animation<double> scaleAnimation) {
     return ScaleTransition(
@@ -60,7 +61,7 @@ class _PulseAnimationState extends State<PulseAnimation>
         animation: _controller,
         builder: (context, child) {
           return Stack(
-            alignment: Alignment.center, // Center the circle growth
+            alignment: Alignment.center, // Center the circle
             children: [
               FadeTransition(
                 opacity: _opacityAnimation,

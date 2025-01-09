@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'dart:async';
+// package modules imported manually due to errors
 import 'package:ar_flutter_plugin_flutterflow/ar_flutter_plugin.dart';
 import 'package:ar_flutter_plugin_flutterflow/managers/ar_location_manager.dart';
 import 'package:ar_flutter_plugin_flutterflow/managers/ar_session_manager.dart';
@@ -11,15 +12,14 @@ import 'package:ar_flutter_plugin_flutterflow/datatypes/node_types.dart';
 import 'package:ar_flutter_plugin_flutterflow/datatypes/hittest_result_types.dart';
 import 'package:ar_flutter_plugin_flutterflow/models/ar_node.dart';
 import 'package:ar_flutter_plugin_flutterflow/models/ar_hittest_result.dart';
-import 'package:vector_math/vector_math_64.dart' as vector;
-import 'package:just_audio/just_audio.dart';
-// import 'home_page.dart';
-import 'dart:math'as math;
+import 'package:vector_math/vector_math_64.dart' as vector; // for 3D model rotation and placement
+import 'package:just_audio/just_audio.dart'; // for the model placement sound effects
+import 'dart:math'as math; // for area calculation
+// import components
 import 'package:industry_project/components/tap_animation.dart';
 import 'package:industry_project/components/tap_sequence_animation.dart';
 
-// based on example code from the plugin's git: https://github.com/CariusLars/ar_flutter_plugin/blob/main/example/lib/examples/objectsonplanesexample.dart
-// 3D model of avocado from: https://github.com/KhronosGroup/glTF-Sample-Assets
+// base code taken from the plugin's git: https://github.com/CariusLars/ar_flutter_plugin/blob/main/example/lib/examples/objectsonplanesexample.dart
 
 class ARMeasurement extends StatefulWidget {
   @override
@@ -27,7 +27,7 @@ class ARMeasurement extends StatefulWidget {
 }
 
 class _ARMeasurementState extends State<ARMeasurement> {
-  late ARSessionManager arSessionManager; // handles tracking, session configuration, and ARView interactions
+  late ARSessionManager arSessionManager; // handles tracking, session configuration and ARView interactions
   late ARObjectManager arObjectManager; // handles AR objects like 3D models
   ARAnchorManager? arAnchorManager; // handles anchors in the AR scene
 
@@ -40,15 +40,15 @@ class _ARMeasurementState extends State<ARMeasurement> {
   final audioPlayer = AudioPlayer(); // audio player for sound effects for anchor placement confirmation
   late Duration audioDuration; // duration of the anchor placement sound effect
 
-  List<bool> _visibility = []; // Tracks visibility of each tap animation
-  int _currentIndex = 0; // the currently visible tap animation
+  // List<bool> _visibility = []; // tracks visibility of each tap animation
+  // int _currentIndex = 0; // the currently visible tap animation
 
-  final List<Offset> positions = [ // positions for the tap animations in the instructions modal (second page)
-    Offset(0, 55),
-    Offset(20, 10),
-    Offset(150, 60),
-    Offset(120, 100),
-  ];
+  // final List<Offset> positions = [ // positions for the tap animations in the instructions modal (second page)
+  //   Offset(0, 55),
+  //   Offset(20, 10),
+  //   Offset(150, 60),
+  //   Offset(120, 100),
+  // ];
 
   @override
   void dispose() {
@@ -61,7 +61,7 @@ class _ARMeasurementState extends State<ARMeasurement> {
   void initState() {
     super.initState();
     initAudio(); // init the audio player
-    _visibility = List.generate(positions.length, (_) => false); // init visibility for each tap animation
+    //_visibility = List.generate(positions.length, (_) => false); // init visibility for each tap animation
     // INSTEAD OF PAGE INIT, DISPLAY THE MODAL AFTER PLANES HAVE BEEN DETECTED
     // WidgetsBinding.instance.addPostFrameCallback((_) {
     //   showInstructionsDialog(context); // display a modal with instructions after the ui has built itself
@@ -78,14 +78,14 @@ class _ARMeasurementState extends State<ARMeasurement> {
             child: Stack(children: [
           ARView( // widget to render the AR scene
             onARViewCreated: onARViewCreated,
-            planeDetectionConfig: PlaneDetectionConfig.horizontal, // enables detection of both horizontal and vertical planes
+            planeDetectionConfig: PlaneDetectionConfig.horizontal, // enables detection of only horizontal planes
           ),
           Align(
             alignment: FractionalOffset.bottomCenter,
             child: Row(
                 mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                 children: [
-                  TextButton( // Calculate the polygon area formed by the anchors
+                  TextButton( // Button to calculate the polygon area formed by the anchors
                     onPressed: calculatePolygonArea,
                     style: ButtonStyle(
                       backgroundColor: WidgetStateProperty.all(const Color.fromRGBO(4, 187, 47, 1.0)),
@@ -99,7 +99,7 @@ class _ARMeasurementState extends State<ARMeasurement> {
                     ),
                     child: Text("Calculate Area")
                   ),
-                  TextButton( // Remove all anchors
+                  TextButton( // Button to remove all anchors
                     onPressed: onRemoveEverything,
                     style: ButtonStyle(
                       backgroundColor: WidgetStateProperty.all(Colors.white),
@@ -124,21 +124,21 @@ class _ARMeasurementState extends State<ARMeasurement> {
         ])));
   }
 
-  void _startAnimationSequence() {
-    Timer.periodic(Duration(seconds: 2), (timer) {
-      setState(() {
-        // Hide the previous circle
-        _visibility[_currentIndex] = false;
+  // void _startAnimationSequence() {
+  //   Timer.periodic(Duration(seconds: 2), (timer) {
+  //     setState(() {
+  //       // Hide the previous circle
+  //       _visibility[_currentIndex] = false;
 
-        // Show the next circle
-        _currentIndex = (_currentIndex + 1) % positions.length;
-        _visibility[_currentIndex] = true;
+  //       // Show the next circle
+  //       _currentIndex = (_currentIndex + 1) % positions.length;
+  //       _visibility[_currentIndex] = true;
 
-        print("Current Index: $_currentIndex, Visibility: $_visibility");
-        print("Positions: $positions");
-      });
-    });
-  }
+  //       print("Current Index: $_currentIndex, Visibility: $_visibility");
+  //       print("Positions: $positions");
+  //     });
+  //   });
+  // }
 
   // Modal for confirming the measured area
   // based on: https://www.educative.io/answers/how-to-use-modal-in-flutter 
@@ -215,6 +215,7 @@ class _ARMeasurementState extends State<ARMeasurement> {
     });
   }
 
+  // Modal for showing how to measure the area by placing points
   showInstructionsDialog(BuildContext context){
     showDialog(
       context: context,
@@ -294,6 +295,7 @@ class _ARMeasurementState extends State<ARMeasurement> {
                             'assets/images/Large-tree.png',
                           )
                         ),
+                        // The tap animation on one of the corners
                         Positioned(
                           top: 55,
                           left: 0,
@@ -336,6 +338,7 @@ class _ARMeasurementState extends State<ARMeasurement> {
     );
   }
 
+  // Modal for showing that the points should be placed in clockwise or counterclockwise direction
   showSecondInstructionsDialog(BuildContext context){
     showDialog(
       context: context,
@@ -347,7 +350,6 @@ class _ARMeasurementState extends State<ARMeasurement> {
               constraints: const BoxConstraints(
                 maxHeight: 320, 
                 maxWidth: 400,
-                // minWidth: MediaQuery.of(context).size.width * 0.9
               ),
               child: Center(
                 child: Padding(
@@ -417,6 +419,7 @@ class _ARMeasurementState extends State<ARMeasurement> {
                               'assets/images/Large-tree.png',
                             )
                           ),
+                          // The animation of the points being placed in a clockwise direction
                           Positioned(
                             top: 0,
                             left: 0,
@@ -426,46 +429,6 @@ class _ARMeasurementState extends State<ARMeasurement> {
                               child: PulseSequenceAnimation()
                             )
                           )
-                          // Positioned( // temporarily here for testing
-                          //   top: 55,
-                          //   left: 0,
-                          //   child: Visibility(
-                          //     visible: true, // Force visibility
-                          //     child: PulseAnimation(),
-                          //   ),
-                          // ),
-                          // Pulsating circles using the PulseAnimation component
-                          // ...positions.asMap().entries.map((entry) {
-                          //   int index = entry.key;
-                          //   Offset position = entry.value;
-                          //   // print('visibility in the map: ${_visibility[index]}');
-                          //   // print('position in the map: $position');
-                          //   // print('index is $index');
-                          //   // print('position is $position');
-                          //   // print('currently visible animation index shoukd be ${visibilityStates[index]}');
-
-                      
-                          //   return Positioned(
-                          //     top: 55 + (index * 20.0), // position.dy
-                          //     left: 0 + (index * 20.0),
-                          //     child: Visibility(
-                          //       visible: visibilityStates[index], // _visibility[index]
-                          //       child: PulseAnimation(), 
-                          //     ),
-                          //   );
-                          //   // return Positioned( // temporarily replace the animation with a container
-                          //   //   top: position.dy,
-                          //   //   left: position.dx,
-                          //   //   child: Visibility(
-                          //   //     visible: _visibility[index],
-                          //   //     child: Container(
-                          //   //       width: 30,
-                          //   //       height: 30,
-                          //   //       color: Colors.red,
-                          //   //     ),
-                          //   //   ),
-                          //   // );
-                          // }),
                         ],
                       ),
                       const SizedBox(height: 20),
@@ -509,16 +472,17 @@ class _ARMeasurementState extends State<ARMeasurement> {
     this.arAnchorManager = arAnchorManager;
 
     this.arSessionManager.onInitialize(
-          showFeaturePoints: false,
-          showPlanes: true, //  highlight the detected planes in the AR scene
-          // customPlaneTexturePath: "Images/triangle.png", //  display a custom texture on detected planes; photo not available
-          showWorldOrigin: false,
-          // handlePans: true, // TODO: edit anchor points by dragging
-        );
+      showFeaturePoints: false,
+      showPlanes: true, //  highlight the detected planes in the AR scene
+      // customPlaneTexturePath: "Images/triangle.png", //  display a custom texture on detected planes; photo not available
+      showWorldOrigin: false,
+      // handlePans: true, // FUTURE IMPROVEMENT: enable to edit anchor points by dragging
+    );
     this.arObjectManager!.onInitialize();
 
     this.arSessionManager.onPlaneOrPointTap = onPlaneOrPointTapped; // handle taps on detected planes or points
     this.arObjectManager!.onNodeTap = onNodeTapped; // handle taps on 3D models
+    // Once the planes are detected, display the instructions modal
     this.arSessionManager.onPlaneDetected = (int planeCount) {
       if (planeCount > 0) {
         // Display the modal with instructions on how to measure the area
@@ -526,10 +490,9 @@ class _ARMeasurementState extends State<ARMeasurement> {
         // Ensure that the modal only shows once by running an empty function
         this.arSessionManager.onPlaneDetected = (int planeCount) {};
       }
-      
     };
 
-    // DEBUG LINES
+    // DEBUGGING FUNCTION
     // debugLineBetweenPoints();
   }
 
@@ -545,7 +508,7 @@ class _ARMeasurementState extends State<ARMeasurement> {
     anchorPositions = [];
   }
 
-  // Initialize the sound effect for placing an anchor point in the scene
+  // Init the sound effect for placing an anchor point in the scene
   Future<void> initAudio() async {
     try {
       audioDuration = await audioPlayer.setAudioSource(AudioSource.uri(Uri.parse('asset:///assets/sounds/anchor-placement.mp3')),
@@ -599,16 +562,19 @@ class _ARMeasurementState extends State<ARMeasurement> {
 
         // Add node to anchor
         var newNode = ARNode(
-            type: NodeType.webGLB,
-            uri:
-                // "package:industry_project/assets/heart_emoji.glb",
-                // "https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/Avocado/glTF-Binary/Avocado.glb",
-                "https://raw.githubusercontent.com/KhronosGroup/glTF-Sample-Assets/main/Models/Avocado/glTF-Binary/Avocado.glb",
-            scale: vector.Vector3(1.0, 1.0, 1.0), // 3D model scale
-            position: vector.Vector3(0.0, 0.0, 0.0), // 3D model position
-            rotation: vector.Vector4(1.0, 0.0, 0.0, 0.0)); // 3D model rotation
-        bool? didAddNodeToAnchor =
-            await this.arObjectManager!.addNode(newNode, planeAnchor: newAnchor);
+          type: NodeType.webGLB, 
+          uri:
+          // source for 3d model: https://sketchfab.com/3d-models/tv-world-flower-jump-pad-f342727252ab434aaa35f88ac02f24cf
+
+          // "package:industry_project/assets/heart_emoji.glb",
+          // "https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/Avocado/glTF-Binary/Avocado.glb",
+          // "https://raw.githubusercontent.com/KhronosGroup/glTF-Sample-Assets/main/Models/Avocado/glTF-Binary/Avocado.glb",
+            "https://raw.githubusercontent.com/simibow/models/main/blue_flower.glb",
+          // "assets/models/blue_flower.glb",
+          scale: vector.Vector3(0.08, 0.08, 0.08), // 3D model scale
+          position: vector.Vector3(0.0, 0.0, 0.0), // 3D model position
+          rotation: vector.Vector4(1.0, 0.0, 0.0, 0.0)); // 3D model rotation
+        bool? didAddNodeToAnchor = await this.arObjectManager!.addNode(newNode, planeAnchor: newAnchor);
         if (didAddNodeToAnchor!) {
           this.nodes.add(newNode);
         } else {
@@ -631,7 +597,18 @@ class _ARMeasurementState extends State<ARMeasurement> {
     }
   }
 
+  // void _onAnchorDrag(DragUpdateDetails details, ARNode draggedNode) {
+  //   // Update anchor position as it's dragged
+  //   setState(() {
+  //     // To Do: Add a phone vibration for feedback that a node is being dragged
+  //     draggedNode.scale = vector.Vector3(0.15, 0.15, 0.15);
+  //     draggedNode.position += vector.Vector3(details.delta.dx, 0, details.delta.dy);
+      
+  //   });
+  // }
+
   // THE IMPLEMENTATION IS COMMENTED OUT
+  // Create a plane to display over the outlined area in order to highlight it for the user
   // void drawPolygon() async {
   //   // // Use the vertices to calculate the polygon edges
   //   // for (int i = 0; i < anchorPositions.length; i++) {
@@ -673,13 +650,13 @@ class _ARMeasurementState extends State<ARMeasurement> {
   //     material: planeMaterial,
   //   );
 
-  //   // final lineNode = ARNode(
-  //   //   type: NodeType., // localGLTF2
-  //   //   uri: "https://raw.githubusercontent.com/KhronosGroup/glTF-Sample-Assets/blob/main/Models/GlassVaseFlowers/glTF-Binary/GlassVaseFlowers.glb", // "assets/models/scene.gltf"
-  //   //   scale: vector.Vector3(0.01, length / 2, 0.01), // Scale: radius = 0.01, height = half of length
-  //   //   position: midPoint,
-  //   //   rotation: rotation,
-  //   // );
+  //   final lineNode = ARNode(
+  //     type: NodeType., // ADD: the dynamically generated NodeType after altering the library's code
+  //     uri: "", // link to the model
+  //     scale: vector.Vector3(0.01, length / 2, 0.01), // Scale: radius = 0.01, height = half of length
+  //     position: midPoint,
+  //     rotation: rotation,
+  //   );
 
   //   // Add the line to the AR scene
   //   // final didAddNode = await arObjectManager.addNode(lineNode);
