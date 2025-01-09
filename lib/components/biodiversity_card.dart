@@ -1,6 +1,5 @@
 // All rights reserved
-// Monikode Mobile Solutions and Draw Your Fight
-// Created by MoniK on 2024.
+
 import 'package:components_toolbox/components_toolbox.dart';
 import 'package:flutter/material.dart';
 import 'package:industry_project/views/biodiversity_detail_page.dart';
