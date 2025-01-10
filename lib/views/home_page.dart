@@ -8,6 +8,7 @@ import 'package:industry_project/components/statistic_card.dart';
 import 'package:industry_project/dto/work_dto.dart';
 import 'package:industry_project/views/add_work_page.dart';
 import 'package:industry_project/views/map_page.dart';
+import 'package:industry_project/views/history_page.dart';
 
 class HomePage extends StatefulWidget {
   const HomePage({super.key});
@@ -199,7 +200,12 @@ class _HomePageState extends State<HomePage>
                         height: 24,
                         textColor: Colors.grey.shade700,
                         color: _appDelegate.getColor("Grey"),
-                        onPressed: () {},
+                        onPressed: () {
+                          Navigator.push(
+                            context, 
+                            MaterialPageRoute(builder: (context) => HistoryPage())
+                          );
+                        },
                       )
                     ],
                   ),
