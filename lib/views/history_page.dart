@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:latlong2/latlong.dart';
-import 'package:syncfusion_flutter_sliders/sliders.dart';
-import 'package:intl/intl.dart';
+import 'package:syncfusion_flutter_sliders/sliders.dart'; // using ver ^27.2.5 because the newer ones depend on the newest flutter version
+import 'package:intl/intl.dart'; // using ver ^0.19.0, since the slider package depends on it
 
 class HistoryPage extends StatefulWidget {
 
@@ -12,14 +12,29 @@ class HistoryPage extends StatefulWidget {
 
 class _HistoryPageState extends State<HistoryPage> {
   double _sliderValue = 0;
-  final List<Map<String, dynamic>> addresses = [ // hardcode a few addresses to display on the map
+  // hardcode a few addresses to display on the map
+  // TODO: later replace these from the database
+  final List<Map<String, dynamic>> addresses = [ 
     {'lat': 51.42378, 'lon': 5.45261, 'date': DateTime(2024, 9, 12)},
     {'lat': 51.42478, 'lon': 5.45361, 'date': DateTime(2024, 10, 10)},
     {'lat': 51.42578, 'lon': 5.45461, 'date': DateTime(2024, 11, 15)},
     {'lat': 51.42678, 'lon': 5.45561, 'date': DateTime(2024, 12, 20)},
   ]; 
+  List<int> fixedDates = [
+    DateTime(2024, 9, 1).millisecondsSinceEpoch, // 1st September
+    DateTime(2024, 9, 14).millisecondsSinceEpoch, // 14th September
+    DateTime(2024, 9, 28).millisecondsSinceEpoch, // 28th September
+    DateTime(2024, 10, 1).millisecondsSinceEpoch, // 1st October
+    DateTime(2024, 10, 14).millisecondsSinceEpoch, // 14th October
+    DateTime(2024, 10, 28).millisecondsSinceEpoch, // 28th October
+  ];
   DateTime _selectedDate = DateTime.now(); // the date that filters the map
-  //print('selected date is $_selectedDate');
+ 
+  List<Map<String, dynamic>> get filteredAddresses { // Filter the addresses based on the selected date
+    return addresses
+      .where((address) => address['date'].isBefore(_selectedDate) || 
+        address['date'].isAtSameMomentAs(_selectedDate)).toList();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -30,52 +45,132 @@ class _HistoryPageState extends State<HistoryPage> {
         )
       ),
       body: Column(
-        mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+        //mainAxisAlignment: MainAxisAlignment.spaceEvenly,
         children: [
           Expanded(
-            child: FlutterMap(
-              options: MapOptions(
-                initialCenter: LatLng(51.42378, 5.45261), // Center of Bennekel
-                initialZoom: 15.0, // Zoom level
-                maxZoom: 18.0, 
-                minZoom: 12.0, 
-                interactionOptions: InteractionOptions(
-                  flags: InteractiveFlag.all & ~InteractiveFlag.rotate // disable map rotation
-                )
-              ),
+            child: Stack(
               children: [
-                TileLayer(
-                  urlTemplate:
-                      'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', // OSM tiles
-                  subdomains: ['a', 'b', 'c'], // Subdomains for tile servers
+                FlutterMap(
+                  options: const MapOptions(
+                    initialCenter: LatLng(51.42378, 5.45261), // Center of Bennekel
+                    initialZoom: 15.0, // Zoom level
+                    maxZoom: 18.0, 
+                    minZoom: 12.0, 
+                    interactionOptions: InteractionOptions(
+                      flags: InteractiveFlag.all & ~InteractiveFlag.rotate // disable map rotation
+                    )
+                  ),
+                  children: [
+                    TileLayer(
+                      urlTemplate: 'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', // OSM tiles
+                      userAgentPackageName: 'com.example.your_app',
+                      //subdomains: ['a', 'b', 'c'], // Subdomains for tile servers
+                    ),
+                    MarkerLayer(
+                      markers: filteredAddresses.map((address) {
+                        return Marker(
+                          point: LatLng(address['lat'], address['lon']),
+                          width: 31,
+                          height: 52,
+                          child: GestureDetector(
+                            onTap: () {
+                              // Handle marker tap
+                              // If needed, open overlay and navigate to individual plot page
+                              print('Tapped on marker at ${address['lat']}, ${address['lon']}');
+                            },
+                            child: Image.asset(
+                              'assets/images/marker.png', 
+                              fit: BoxFit.cover,
+                            ),
+                          ),
+                        );
+                      }).toList(),
+                    ),
+                  ],
                 ),
+                Positioned(
+                  bottom: 5,
+                  left: 5,
+                  child: Container(
+                    padding: const EdgeInsets.all(5.0),
+                    decoration: BoxDecoration(
+                      border: Border.all(color: Colors.black, width: 1.0),
+                      color: Colors.white
+                    ),
+                    child: Text(
+                      DateFormat.yMMMMd('en_US').format(_selectedDate), // format example: July 10, 1996
+                      style: const TextStyle(fontSize: 16),
+                    ),
+                  ),
+                ), 
+              ],
+            )
+          ),
+          Padding(
+            padding: const EdgeInsets.all(5.0),
+            child: Column(
+              children: [
+                // Text(_sliderValue.toString()),
+                // Slider(
+                //   value: _selectedDate.millisecondsSinceEpoch.toDouble(), 
+                //   min: DateTime(2024, 9, 1).millisecondsSinceEpoch.toDouble(), // change this to 4 months before the current month
+                //   max: DateTime(2025, 1, 28).millisecondsSinceEpoch.toDouble(), // change this to the closest to the current date
+                //   divisions: 15, // change this based on the current date 
+                //   activeColor: Colors.green,
+                //   label: DateFormat('MMM yyyy').format(_selectedDate),
+                //   onChanged: (value) {
+                //     setState(() {
+                //       _sliderValue = value;
+                //       _selectedDate = DateTime.fromMillisecondsSinceEpoch(value.toInt());
+                //     });
+                //   }
+                // ),
+                SfSlider(
+                  value: _selectedDate.millisecondsSinceEpoch.toDouble(),
+                  min: DateTime(2024, 9, 1).millisecondsSinceEpoch.toDouble(), // DateTime(2024, 9, 1).millisecondsSinceEpoch.toDouble()
+                  max: DateTime(2025, 1, 31).millisecondsSinceEpoch.toDouble(), // DateTime(2025, 1, 31).millisecondsSinceEpoch.toDouble()
+                  interval: Duration(days: 30).inMilliseconds.toDouble(),
+                  minorTicksPerInterval: 1,
+                  showTicks: true,
+                  showLabels: true,
+                  labelPlacement: LabelPlacement.onTicks,
+                  dateFormat: DateFormat.MMMd(),
+                  dateIntervalType: DateIntervalType.months, 
+                  labelFormatterCallback: (value, label) {
+                    final date = DateTime.fromMillisecondsSinceEpoch(value.toInt());
+                    // Check if it's the first day of the month
+                    if (date.day == 1) {
+                      return DateFormat.MMM().format(date); // Return month abbreviation (e.g., Oct, Nov)
+                    }
+                    return ''; // Return an empty string for other ticks
+                  },
+                  onChanged: (value) {
+                    setState(() {
+                      //_selectedDate = DateTime.fromMillisecondsSinceEpoch(value.toInt());
+                      // Round the value to the nearest two-week mark
+                      int twoWeeksInMs = Duration(days: 14).inMilliseconds;
+                      int roundedValue = ((value ~/ twoWeeksInMs) * twoWeeksInMs);
+                      _selectedDate = DateTime.fromMillisecondsSinceEpoch(roundedValue);
+                    });
+                  },
+                )
               ],
             ),
           ),
-          Positioned(
-            top: -10,
-            left: 5,
-            child: Container(
-              padding: const EdgeInsets.all(5.0),
-              decoration: BoxDecoration(
-                border: Border.all(color: Colors.black, width: 1.0)
-              ),
-              child: Text(
-                '${DateFormat.yMMMMd('en_US').format(_selectedDate)}', // format example: July 10, 1996
-                style: const TextStyle(fontSize: 16),
-              ),
-            ),
-          ), 
-          Text(_sliderValue.toString()),
-          Slider(
-            value: _sliderValue, 
-            activeColor: Colors.green,
-            onChanged: (value) {
-              setState(() {
-                _sliderValue = value;
-              });
-            }
-          )
+          // Text(_sliderValue.toString()),
+          // Slider(
+          //   value: _selectedDate.millisecondsSinceEpoch.toDouble(), 
+          //   min: DateTime(2024, 9, 1).millisecondsSinceEpoch.toDouble(), // change this to 4 months before the current month
+          //   max: DateTime(2025, 1, 28).millisecondsSinceEpoch.toDouble(), // change this to the closest to the current date
+          //   divisions: 15, // change this based on the current date 
+          //   activeColor: Colors.green,
+          //   label: DateFormat('MMM yyyy').format(_selectedDate),
+          //   onChanged: (value) {
+          //     setState(() {
+          //       _sliderValue = value;
+          //     });
+          //   }
+          // )
         ],
       )
     );
