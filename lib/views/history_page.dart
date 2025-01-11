@@ -60,10 +60,20 @@ class _HistoryPageState extends State<HistoryPage> {
         address['date'].isAtSameMomentAs(_selectedDate)).toList();
   }
 
+  //remove this
+  void test() {
+    print('september 15 is ${DateTime(2024, 9, 15).millisecondsSinceEpoch}'); // 1726347600000
+    print('october 10 is ${DateTime(2024, 10, 10).millisecondsSinceEpoch}'); // 1728507600000
+    print('november 6 is ${DateTime(2024, 11, 6).millisecondsSinceEpoch}'); // 1730844000000
+    print('december 15 is ${DateTime(2024, 12, 15).millisecondsSinceEpoch}'); // 1734213600000
+    print('december 17 is ${DateTime(2024, 12, 17).millisecondsSinceEpoch}'); // 1734386400000
+  }
+
   @override
   void initState() {
     super.initState();
     fixedMonthStartDates = generateMonthStartDates(); // generate the list with the start of every month
+    test(); //remove this
   }
 
   @override

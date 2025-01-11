@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "1089239362775",
+    "project_id": "buurtwerf-70238",
+    "storage_bucket": "buurtwerf-70238.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:1089239362775:android:4453604511cd02f8bcd492",
+        "android_client_info": {
+          "package_name": "com.fontys.buurtwerf"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCo2Im5ewQu4zLVd5uAiYE3hDoZBFPGk-g"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

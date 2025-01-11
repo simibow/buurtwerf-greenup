@@ -1,6 +1,8 @@
 import 'package:components_toolbox/components_toolbox.dart';
 import 'package:flutter/material.dart';
 import 'package:industry_project/views/home_page.dart';
+import 'package:firebase_core/firebase_core.dart';
+import 'firebase_options.dart';
 
 Future<void> initColors() async {
   CustomColors.setColor(CustomColor.dark, const Color.fromRGBO(1, 106, 26, 1));
@@ -13,8 +15,9 @@ Future<void> initColors() async {
   await AppDelegate.getInstance().setStoredAppearance();
 }
 
-void main() {
+void main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
   initColors();
   runApp(const MyApp());
 }
