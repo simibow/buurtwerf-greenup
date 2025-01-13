@@ -2,7 +2,11 @@ import 'package:components_toolbox/components_toolbox.dart';
 import 'package:components_toolbox/utils/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:industry_project/choose_method.dart';
+import 'package:industry_project/views/add_work_slider_page.dart';
+import 'package:industry_project/views/biodiversity_detail_page.dart';
 import 'package:industry_project/views/home_page.dart';
+import 'package:industry_project/voice_command.dart';
 
 Future<void> initColors() async {
   /// Set the color for the theme of the app (dark and light)
@@ -26,6 +30,9 @@ Future<void> main() async {
       await AppLocalizations.getSupportedLocales([]);
   runApp(const MyApp());
 }
+const Color darkGreen = Color(0xFF016A1A);
+
+
 
 class MyApp extends StatelessWidget {
   const MyApp({super.key});
@@ -52,9 +59,12 @@ class MyApp extends StatelessWidget {
       },
       theme: ThemeData(
         colorScheme: ColorScheme.fromSeed(seedColor: Colors.deepPurple),
+        
         useMaterial3: true,
       ),
       home: const HomePage(),
+            // home: const chooseInputMethod(), Testing Karolina
+
     );
   }
 }

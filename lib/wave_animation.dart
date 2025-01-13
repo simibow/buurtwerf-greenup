@@ -1,5 +1,7 @@
-import 'package:buurtwerf_project/main.dart';
+import 'package:industry_project/main.dart';
 import 'package:flutter/material.dart';
+import 'choose_method.dart';
+import 'voice_command.dart';
 
 // This animation displays bars indicating that the microphone is actively listening
 
