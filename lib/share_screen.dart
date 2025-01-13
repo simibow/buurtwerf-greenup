@@ -31,9 +31,8 @@ class _ShareToSocialsState extends State<ShareToSocials> {
       await file.writeAsBytes(bytes);
 
       // Share the file
-      final result = await Share.shareXFiles([XFile(file.path)], text: 'Check this out');
+      final result = await Share.shareXFiles([XFile(file.path)], text: 'Check this out'); // Test whether the text is shareable too
   }
-
 
    @override
   Widget build(BuildContext context) {
@@ -108,7 +107,7 @@ class _ShareToSocialsState extends State<ShareToSocials> {
                       ),
 
                       ElevatedButton(onPressed: (){
-                        _shareContent('assets/flower1.png'); // Pass which data should be shared 
+                        _shareContent('assets/tile.png'); // Pass which data should be shared 
                       },
                        
                        style: ElevatedButton.styleFrom(
