@@ -1,6 +1,7 @@
 import 'package:buurtwerf_project/voice_command.dart';
 import 'package:flutter/material.dart';
 
+// Window with the choices manual input/stt etc.
 class chooseInputMethod extends StatefulWidget {
   const chooseInputMethod({super.key});
 
