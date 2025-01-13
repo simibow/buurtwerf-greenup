@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'plot_screen.dart';
 import 'main.dart';
 import 'dart:async';
 import 'dart:io';
@@ -59,7 +58,7 @@ class _ShareToSocialsState extends State<ShareToSocials> {
           width: MediaQuery.of(context).size.width,
           
           decoration: BoxDecoration(
-            gradient: LinearGradient(
+            gradient: const LinearGradient(
               colors: [
                 Color(0xFFFCFFFD), // Light greenish-white
                 Color(0xFF9EBFA3), // Green
@@ -83,7 +82,7 @@ class _ShareToSocialsState extends State<ShareToSocials> {
                       color: Colors.grey.withOpacity(0.4),
                       spreadRadius: 3,
                       blurRadius: 3,
-                      offset: Offset(0, 3)
+                      offset: const Offset(0, 3)
                     )
                   ]
                 ),
@@ -91,7 +90,7 @@ class _ShareToSocialsState extends State<ShareToSocials> {
                   padding: const EdgeInsets.all(8.0),
                   child: Column(
                     children: [
-                      Text('Work of the month', 
+                      const Text('Work of the month', 
                         textAlign: TextAlign.left,
                         style: 
                           TextStyle(
@@ -114,7 +113,7 @@ class _ShareToSocialsState extends State<ShareToSocials> {
                         
                         backgroundColor: darkGreen,
                        ),
-                       child: Text(
+                       child: const Text(
                         'SHARE',
                         style: TextStyle(
                           fontWeight: FontWeight.bold,
@@ -129,7 +128,7 @@ class _ShareToSocialsState extends State<ShareToSocials> {
                 ),
               ), 
 
-              SizedBox(height: 20,), // Space between cards
+              const SizedBox(height: 20,), // Space between cards
 
               Container(
                 width: MediaQuery.of(context).size.width,
@@ -141,7 +140,7 @@ class _ShareToSocialsState extends State<ShareToSocials> {
                       color: Colors.grey.withOpacity(0.4),
                       spreadRadius: 3,
                       blurRadius: 3,
-                      offset: Offset(0, 3)
+                      offset: const Offset(0, 3)
                     )
                   ]
                 ),
@@ -149,7 +148,7 @@ class _ShareToSocialsState extends State<ShareToSocials> {
                   padding: const EdgeInsets.all(8.0),
                   child: Column(
                     children: [
-                      Text('Work of the year', 
+                      const Text('Work of the year', 
                         textAlign: TextAlign.left,
                         style: 
                           TextStyle(
@@ -172,7 +171,7 @@ class _ShareToSocialsState extends State<ShareToSocials> {
                         
                         backgroundColor: darkGreen,
                        ),
-                       child: Text(
+                       child: const Text(
                         'SHARE',
                         style: TextStyle(
                           fontWeight: FontWeight.bold,
@@ -187,7 +186,7 @@ class _ShareToSocialsState extends State<ShareToSocials> {
                 ),
               ),
               
-              SizedBox(height: 20,), // Space between cards
+              const SizedBox(height: 20,), // Space between cards
 
               Container(
                 width: MediaQuery.of(context).size.width,
@@ -199,7 +198,7 @@ class _ShareToSocialsState extends State<ShareToSocials> {
                       color: Colors.grey.withOpacity(0.4),
                       spreadRadius: 3,
                       blurRadius: 3,
-                      offset: Offset(0, 3)
+                      offset: const Offset(0, 3)
                     )
                   ]
                 ),
@@ -207,10 +206,10 @@ class _ShareToSocialsState extends State<ShareToSocials> {
                   padding: const EdgeInsets.all(8.0),
                   child: Column(
                     children: [
-                      Text('Work of the month', 
+                      const Text('Work of the month', 
                         textAlign: TextAlign.left,
                         style: 
-                          TextStyle(
+                           TextStyle(
                             fontWeight: FontWeight.bold,
                             color: Colors.white,
                             fontSize: 20
@@ -230,7 +229,7 @@ class _ShareToSocialsState extends State<ShareToSocials> {
                         
                         backgroundColor: darkGreen,
                        ),
-                       child: Text(
+                       child: const Text(
                         'SHARE',
                         style: TextStyle(
                           fontWeight: FontWeight.bold,

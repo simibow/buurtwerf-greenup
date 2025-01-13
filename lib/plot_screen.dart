@@ -47,8 +47,8 @@ class _PlotSpecificDataState extends State<PlotSpecificData> {
         ),
         actions: [
           Ink( 
-            decoration: ShapeDecoration(shape: CircleBorder(),
-            color: const Color(0xFF65A97A)),
+            decoration: const ShapeDecoration(shape: CircleBorder(),
+            color:  Color(0xFF65A97A)),
             child: const IconButton(
               onPressed: (null), 
               icon: Icon(Icons.edit, color: Colors.white,size: 20,), 
@@ -61,11 +61,11 @@ class _PlotSpecificDataState extends State<PlotSpecificData> {
         child: Container(
           width: MediaQuery.of(context).size.width,
           
-          decoration: BoxDecoration(
+          decoration: const BoxDecoration(
             gradient: LinearGradient(
               colors: [
-                const Color(0xFFFCFFFD), // Light greenish-white
-                const Color(0xFF9EBFA3), // Green
+                 Color(0xFFFCFFFD), // Light greenish-white
+                 Color(0xFF9EBFA3), // Green
               ],
               begin: Alignment.topCenter, // Gradient starts at the top
               end: Alignment.bottomCenter, // Gradient ends at the bottom
@@ -129,9 +129,9 @@ class _PlotSpecificDataState extends State<PlotSpecificData> {
                 ),
 
 // Data needs to be later populated with the database data or the manual input data
-                Padding(
-                  padding: const EdgeInsets.only(top:15.0, bottom: 15.0),
-                  child: Row(
+                const Padding(
+                  padding:  EdgeInsets.only(top:15.0, bottom: 15.0),
+                  child:  Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
                     Text('Number of tiles removed',
@@ -149,7 +149,7 @@ class _PlotSpecificDataState extends State<PlotSpecificData> {
                 ),
 
                 const Padding(
-                  padding: const EdgeInsets.only(top:15.0, bottom:15.0),
+                  padding: EdgeInsets.only(top:15.0, bottom:15.0),
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
@@ -167,8 +167,8 @@ class _PlotSpecificDataState extends State<PlotSpecificData> {
                     ),
                   ),
 
-                Padding(
-                  padding: const EdgeInsets.only(top: 15.0, bottom: 15.0),
+                const Padding(
+                  padding: EdgeInsets.only(top: 15.0, bottom: 15.0),
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
@@ -186,13 +186,13 @@ class _PlotSpecificDataState extends State<PlotSpecificData> {
                     ),
                   ),
 
-                Center(
+                const Center(
                   child: 
                     Text('🌱 Plants information',
                     style: TextStyle(fontSize: 20),),
                   ),
 
-                  SizedBox(height: 20,),
+                  const SizedBox(height: 20,),
 
 // Row with plant information 
                 SingleChildScrollView(
@@ -205,14 +205,14 @@ class _PlotSpecificDataState extends State<PlotSpecificData> {
                         padding: const EdgeInsets.only(right: 15.0),
                         child: Container( // Single card with plant information
                             decoration: BoxDecoration(
-                              color: Color(0xFF1A863F).withOpacity(0.5),
+                              color: const Color(0xFF1A863F).withOpacity(0.5),
                               borderRadius: BorderRadius.circular(10),
                               boxShadow: [
                                 BoxShadow(
                                   color: Colors.grey.withOpacity(0.5),
                                   spreadRadius: 4,
                                   blurRadius: 5,
-                                  offset: Offset(0, 7)
+                                  offset: const Offset(0, 7)
                               )],
                             ),                      
                           child: Padding(
@@ -225,7 +225,7 @@ class _PlotSpecificDataState extends State<PlotSpecificData> {
                                           
                               child: Column(
                                 children: [
-                                  Text('Annual', style:
+                                  const Text('Annual', style:
                                     TextStyle(fontSize: 15
                                     ),),
                                           
@@ -234,24 +234,24 @@ class _PlotSpecificDataState extends State<PlotSpecificData> {
                                     height: 150,
                                   ),
                                           
-                                  Text('Nasturium', style: 
+                                  const Text('Nasturium', style: 
                                     TextStyle(
                                       fontWeight: FontWeight.bold,
                                       fontSize: 18
                                     ),),
                                           
-                                  Padding(
-                                    padding: const EdgeInsets.only(bottom:9.0),
+                                  const Padding(
+                                    padding: EdgeInsets.only(bottom:9.0),
                                     child: Text('Tropaeloum',),
                                   ),
                                           
-                                  Padding(
-                                    padding: const EdgeInsets.only(bottom:9.0),
+                                  const Padding(
+                                    padding: EdgeInsets.only(bottom:9.0),
                                     child: Text('💨 Air purifying'),
                                   ),
                                           
-                                  Padding(
-                                    padding: const EdgeInsets.only(bottom:9.0),
+                                  const Padding(
+                                    padding: EdgeInsets.only(bottom:9.0),
                                     child: Text('🐝Attracts bees'),
                                   )
                                 ],
@@ -265,14 +265,14 @@ class _PlotSpecificDataState extends State<PlotSpecificData> {
                         padding: const EdgeInsets.only(right: 15.0),
                         child: Container( // Single card with plant information
                             decoration: BoxDecoration(
-                              color: Color(0xFF1A863F).withOpacity(0.5),
+                              color: const Color(0xFF1A863F).withOpacity(0.5),
                               borderRadius: BorderRadius.circular(10),
                               boxShadow: [
                                 BoxShadow(
                                   color: Colors.grey.withOpacity(0.5),
                                   spreadRadius: 4,
                                   blurRadius: 5,
-                                  offset: Offset(0, 7)
+                                  offset: const Offset(0, 7)
                               )],
                             ),                      
                           child: Padding(
@@ -285,7 +285,7 @@ class _PlotSpecificDataState extends State<PlotSpecificData> {
                                           
                               child: Column(
                                 children: [
-                                  Text('Annual', style:
+                                  const Text('Annual', style:
                                     TextStyle(fontSize: 15
                                     ),),
                                           
@@ -294,24 +294,24 @@ class _PlotSpecificDataState extends State<PlotSpecificData> {
                                     height: 150,
                                   ),
                                           
-                                  Text('Nasturium', style: 
+                                  const Text('Nasturium', style: 
                                     TextStyle(
                                       fontWeight: FontWeight.bold,
                                       fontSize: 18
                                     ),),
                                           
-                                  Padding(
-                                    padding: const EdgeInsets.only(bottom:9.0),
+                                  const Padding(
+                                    padding: EdgeInsets.only(bottom:9.0),
                                     child: Text('Tropaeloum',),
                                   ),
                                           
-                                  Padding(
-                                    padding: const EdgeInsets.only(bottom:9.0),
+                                  const Padding(
+                                    padding: EdgeInsets.only(bottom:9.0),
                                     child: Text('💨 Air purifying'),
                                   ),
                                           
-                                  Padding(
-                                    padding: const EdgeInsets.only(bottom:9.0),
+                                  const Padding(
+                                    padding: EdgeInsets.only(bottom:9.0),
                                     child: Text('🐝Attracts bees'),
                                   )
                                 ],
@@ -330,11 +330,11 @@ class _PlotSpecificDataState extends State<PlotSpecificData> {
                     Navigator.push(
                       context,
                         MaterialPageRoute(builder: 
-                          (context) => ShareToSocials()
+                          (context) => const ShareToSocials()
                           ),
                         );
                       },
-                    child: Text(
+                    child: const Text(
                       'Open share page')
                     ),
                   ),
@@ -380,7 +380,7 @@ void _showImageDialog(BuildContext context, String selectedImage) {
                   onPressed: () {
                     Navigator.pop(context);//Close the dialog also with the button
                   },
-                  icon: Icon(Icons.close_outlined), 
+                  icon: const Icon(Icons.close_outlined), 
                   color: Colors.white, 
                 ),
               ),
