@@ -7,6 +7,7 @@ import 'package:industry_project/dto/work_dto.dart';
 import 'package:industry_project/utils/app_colors.dart';
 import 'package:industry_project/views/add_work_slider_page.dart';
 import 'package:industry_project/voice_command.dart';
+import 'package:industry_project/views/ar_measurement.dart';
 
 class AddWorkInputOptions extends StatefulWidget {
   final ValueNotifier<List<WorkDto>> list;
@@ -79,18 +80,16 @@ class _AddWorkInputOptionsState extends State<AddWorkInputOptions> {
                   children: [
                     GestureDetector(
                       onTap: () {
-                        ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-                          backgroundColor: Colors.orangeAccent,
-                          content: AutoText(
-                            "feature_not_available".tr(context),
-                            textColor: Colors.white,
-                          ),
-                        ));
+                         Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                                builder: (context) => ARMeasurement(
+                        )));
                       },
                       child: RoundedContainer(
                         width: 200,
                         height: 80,
-                        color: AppColors.disable,
+                        color: AppColors.lightGreen,
                         padding: 0,
                         margin: 0,
                         shadow: CustomShadows.regular,

@@ -6,17 +6,14 @@ import 'package:flutter/material.dart';
 import 'package:geocoding/geocoding.dart';
 import 'package:industry_project/components/biodiversity_card.dart';
 import 'package:industry_project/components/map_viewer.dart';
-import 'package:industry_project/components/plant_row.dart';
-import 'package:industry_project/components/statistic_card.dart';
+//import 'package:industry_project/components/plant_row.dart';
+//import 'package:industry_project/components/statistic_card.dart';
 import 'package:industry_project/dto/work_dto.dart';
 import 'package:industry_project/share_screen.dart';
 import 'package:industry_project/utils/app_colors.dart';
 import 'package:industry_project/views/add_work_input_options.dart';
-import 'package:industry_project/views/add_work_page.dart';
+//import 'package:industry_project/views/add_work_page.dart';
 import 'package:industry_project/views/map_page.dart';
-import 'package:translator/translator.dart';
-import 'package:industry_project/views/ar_measurement.dart';
-
 import 'package:translator/translator.dart';
 
 class HomePage extends StatefulWidget {

@@ -2,7 +2,7 @@
 
 import 'package:components_toolbox/components_toolbox.dart';
 import 'package:flutter/material.dart';
-import 'package:industry_project/components/map_viewer.dart';
+//import 'package:industry_project/components/map_viewer.dart';
 import 'package:industry_project/dto/work_dto.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:latlong2/latlong.dart';

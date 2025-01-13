@@ -18,6 +18,7 @@ import 'dart:math'as math; // for area calculation
 // import components
 import 'package:industry_project/components/tap_animation.dart';
 import 'package:industry_project/components/tap_sequence_animation.dart';
+import 'add_work_page.dart';
 
 // base code taken from the plugin's git: https://github.com/CariusLars/ar_flutter_plugin/blob/main/example/lib/examples/objectsonplanesexample.dart
 
@@ -40,16 +41,6 @@ class _ARMeasurementState extends State<ARMeasurement> {
   final audioPlayer = AudioPlayer(); // audio player for sound effects for anchor placement confirmation
   late Duration audioDuration; // duration of the anchor placement sound effect
 
-  // List<bool> _visibility = []; // tracks visibility of each tap animation
-  // int _currentIndex = 0; // the currently visible tap animation
-
-  // final List<Offset> positions = [ // positions for the tap animations in the instructions modal (second page)
-  //   Offset(0, 55),
-  //   Offset(20, 10),
-  //   Offset(150, 60),
-  //   Offset(120, 100),
-  // ];
-
   @override
   void dispose() {
     super.dispose();
@@ -61,11 +52,6 @@ class _ARMeasurementState extends State<ARMeasurement> {
   void initState() {
     super.initState();
     initAudio(); // init the audio player
-    //_visibility = List.generate(positions.length, (_) => false); // init visibility for each tap animation
-    // INSTEAD OF PAGE INIT, DISPLAY THE MODAL AFTER PLANES HAVE BEEN DETECTED
-    // WidgetsBinding.instance.addPostFrameCallback((_) {
-    //   showInstructionsDialog(context); // display a modal with instructions after the ui has built itself
-    // });
   }
 
   @override
@@ -110,14 +96,8 @@ class _ARMeasurementState extends State<ARMeasurement> {
                           fontSize: 16, 
                         ),
                       ),
-                      // side: WidgetStateProperty.all(
-                      //   const BorderSide(
-                      //     color: Colors.black, // Black border
-                      //     width: 1.0,         // Border width
-                      //   ),
-                      // ),
                     ),
-                    child: Text("Remove Points")
+                    child: const Text("Remove Points")
                   ),
                 ]),
           )
@@ -150,7 +130,7 @@ class _ARMeasurementState extends State<ARMeasurement> {
           shape: RoundedRectangleBorder(
             borderRadius:BorderRadius.circular(20.0)),
             child: Container(
-            constraints: BoxConstraints(maxHeight: 200),
+            constraints: const BoxConstraints(maxHeight: 200),
             child: Center(
               child: Padding(
                 padding: const EdgeInsets.all(12.0),
@@ -189,7 +169,7 @@ class _ARMeasurementState extends State<ARMeasurement> {
                                     
                           // Navigator.push(
                           //   context, 
-                          //   MaterialPageRoute(builder: (context) => const HomePage())
+                          //   MaterialPageRoute(builder: (context) => const AddWorkPage())
                           // );
                           Navigator.of(context).pop(); // Close the modal
                         }, 
