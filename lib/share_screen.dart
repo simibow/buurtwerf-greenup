@@ -30,7 +30,8 @@ class _ShareToSocialsState extends State<ShareToSocials> {
       await file.writeAsBytes(bytes);
 
       // Share the file
-      final result = await Share.shareXFiles([XFile(file.path)], text: 'Check this out'); // Test whether the text is shareable too
+      await Share.shareXFiles([XFile(file.path)], text: 'Check this out'); // Test whether the text is shareable too
+
   }
 
    @override
@@ -57,11 +58,11 @@ class _ShareToSocialsState extends State<ShareToSocials> {
         child: Container(
           width: MediaQuery.of(context).size.width,
           
-          decoration: BoxDecoration(
-            gradient: const LinearGradient(
+          decoration: const BoxDecoration(
+            gradient: LinearGradient(
               colors: [
                 Color(0xFFFCFFFD), // Light greenish-white
-                Color(0xFF9EBFA3), // Green
+               Color(0xFF9EBFA3), // Green
               ],
               begin: Alignment.topCenter, // Gradient starts at the top
               end: Alignment.bottomCenter, // Gradient ends at the bottom

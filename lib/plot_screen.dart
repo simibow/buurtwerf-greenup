@@ -82,9 +82,8 @@ class _PlotSpecificDataState extends State<PlotSpecificData> {
                     onTap: () {
                       _showImageDialog(context, selectedImage); // Show the enlarged image in the dialog
                       },
-                    child: Container( //Image gallery
                       child: Image.asset(selectedImage) // By default the first one from the list above
-                    ),
+                    
                   ),
                 ),
                 
