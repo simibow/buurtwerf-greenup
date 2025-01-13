@@ -27,6 +27,8 @@ Future<void> main() async {
   runApp(const MyApp());
 }
 
+const Color darkGreen = Color(0xFF016A1A);
+
 class MyApp extends StatelessWidget {
   const MyApp({super.key});
 
@@ -55,6 +57,7 @@ class MyApp extends StatelessWidget {
         useMaterial3: true,
       ),
       home: const HomePage(),
+      // home: const chooseInputMethod(), Testing Karolina
     );
   }
 }
