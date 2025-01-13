@@ -1,4 +1,4 @@
-import 'package:buurtwerf_project/share_screen.dart';
+import 'package:industry_project/share_screen.dart';
 import 'package:flutter/material.dart';
 import 'main.dart';
 import 'dart:async';
