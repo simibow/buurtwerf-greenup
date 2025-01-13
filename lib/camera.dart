@@ -7,6 +7,10 @@ import 'package:image_picker/image_picker.dart';
 import 'package:mime/mime.dart';
 import 'package:video_player/video_player.dart';
 import 'package:permission_handler/permission_handler.dart';
+import 'dart:convert';
+import 'package:http/http.dart' as http;
+import 'package:searchfield/searchfield.dart';
+import 'package:sqflite/sqflite.dart';
 
 class MyApp extends StatelessWidget {
   final List<CameraDescription> cameras;
@@ -16,7 +20,7 @@ class MyApp extends StatelessWidget {
   Widget build(BuildContext context) {
     return MaterialApp(
       title: 'Camera Permission App',
-      home: PermissionScreen(cameras: cameras),
+      home: AddWorkScreen(cameras: cameras),
     );
   }
 }
@@ -57,36 +61,6 @@ class _PermissionScreenState extends State<PermissionScreen> {
     }
   }
 
-  // PermissionStatus? _permissionStatus;
-
-  // // final firstCamera = _cameras.first;
-
-  // Future<void> _requestPermission() async {
-  //   // Request camera permission
-  //   final status = await Permission.camera.request();
-
-  //   setState(() {
-  //     _permissionStatus = status; // Update the permission s
-  //   });
-
-  //   // Check the permission
-  //   if (status.isGranted) {
-  //     // Permission granted, navigate to the next screen
-  //     Navigator.push(
-  //       context,
-  //       MaterialPageRoute(
-  //           builder: (context) =>
-  //               TakePictureScreen(camera: widget.cameras.first)),
-  //     );
-  //   } else if (status.isDenied) {
-  //     ScaffoldMessenger.of(context).showSnackBar(
-  //       const SnackBar(
-  //           content: Text("Camera permission is required to proceed.")),
-  //     );
-  //   }
-  //   ;
-  // }
-
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -117,6 +91,20 @@ Future<void> main() async {
 
 //Attempt
 
+class AddressData {
+  final String address;
+
+  AddressData(this.address);
+}
+
+// Example data for addresses
+final List<AddressData> _allAddressData = [
+  AddressData('123 Main Street, Springfield'),
+  AddressData('456 Elm Street, Gotham'),
+  AddressData('789 Maple Avenue, Metropolis'),
+  AddressData('101 Oak Lane, Smallville'),
+];
+
 class AddWorkScreen extends StatefulWidget {
   final List<CameraDescription> cameras;
 
@@ -126,12 +114,141 @@ class AddWorkScreen extends StatefulWidget {
   State<AddWorkScreen> createState() => _AddWorkScreenState();
 }
 
+// Future<http.Response> fetchAlbum() {
+//   return http.get(Uri.parse(
+//       'https://jsonplaceholder.typicode.com/albums/1')); //add database instead
+// }
+void _runFilter(String enteredKeyword) {
+  if (enteredKeyword.isEmpty) {
+    _filteredAddressData = []; // Keep empty list when search is empty
+  } else {
+    _filteredAddressData = _allAddressData
+        .where((data) =>
+            data.address.toLowerCase().contains(enteredKeyword.toLowerCase()))
+        .toList();
+  }
+}
+
+List<AddressData> _filteredAddressData = List.from(_allAddressData);
+
+class Search extends StatefulWidget {
+  // const Search({Key? key}) : super(key: key);
+  const Search({super.key});
+
+  @override
+  State<Search> createState() => _SearchAddress();
+}
+
+class _SearchAddress extends State<Search> {
+  AddressData? _selectedAddress;
+
+  // Toggle address selection (deselect if already selected, select the new one)
+  void _toggleAddressSelection(AddressData address) {
+    setState(() {
+      if (_selectedAddress == address) {
+        _selectedAddress = null; // Deselect if the same address is clicked
+      } else {
+        _selectedAddress = address; // Select the new address
+      }
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      children: [
+        Padding(
+          padding: const EdgeInsets.all(8.0),
+          child: TextField(
+            onChanged: (value) {
+              setState(() {
+                _runFilter(value); // Run the filter when the text changes
+              });
+            },
+            decoration: InputDecoration(
+              border: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(30),
+              ),
+              hintText: 'Search for an address',
+              hintStyle: const TextStyle(
+                color: Color(0xFFE0E0E0),
+              ),
+            ),
+          ),
+        ),
+        const SizedBox(height: 16),
+        // Only display the selected address if one is selected
+        if (_selectedAddress != null) ...[
+          Container(
+            decoration: BoxDecoration(
+              color: const Color(0xFF6DBF80),
+              borderRadius: BorderRadius.circular(16),
+            ),
+            child: ListTile(
+              title: Text(
+                _selectedAddress!.address, // Show the selected address
+                style: const TextStyle(
+                  color: Colors.black,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+              onTap: () {
+                _toggleAddressSelection(
+                    _selectedAddress!); // Deselect the address
+              },
+              trailing: const Icon(
+                Icons.check,
+                color: Colors.white,
+              ),
+            ),
+          ),
+        ] else if (_filteredAddressData.isNotEmpty) ...[
+          // Only show the filtered list of addresses if the search is not empty
+          Container(
+            decoration: BoxDecoration(
+              color: const Color(0xFF6DBF80),
+              borderRadius: BorderRadius.circular(16),
+            ),
+            child: ListView.builder(
+              shrinkWrap: true,
+              physics: const NeverScrollableScrollPhysics(),
+              itemCount: _filteredAddressData.length,
+              itemBuilder: (context, index) {
+                final data = _filteredAddressData[index];
+                return ListTile(
+                  title: Text(
+                    data.address,
+                    style: const TextStyle(
+                      color: Colors.black,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                  onTap: () {
+                    _toggleAddressSelection(data); // Select the address
+                  },
+                );
+              },
+            ),
+          ),
+        ],
+        // If no results found and search is empty, show a message
+        if (_filteredAddressData.isEmpty && _selectedAddress == null) ...[
+          const Center(
+            child: Text('No addresses found or nothing selected'),
+          ),
+        ]
+      ],
+    );
+  }
+}
+
 class _AddWorkScreenState extends State<AddWorkScreen> {
   final ImagePicker _picker = ImagePicker();
   List<File> photos = [];
   //  final List<File> _photos = []; might need this instead of the one above to store photos
 
   //Function to pick image from gallery
+  AddressData? _selectedAddress;
 
   final List<File> _photos = []; // List to store photos
 
@@ -145,7 +262,7 @@ class _AddWorkScreenState extends State<AddWorkScreen> {
     }
   }
 
-  // Navigate to CameraPhotoScreen
+  // To go to camra photo screen CameraPhotoScreen
   Future<void> _openCamera() async {
     final List<File>? capturedPhotos = await Navigator.push(
       context,
@@ -161,235 +278,411 @@ class _AddWorkScreenState extends State<AddWorkScreen> {
     }
   }
 
+  void _toggleAddressSelection(AddressData address) {
+    setState(() {
+      if (_selectedAddress == address) {
+        _selectedAddress = null; // remove address if clicked an other rime
+      } else {
+        _selectedAddress = address; // Select the new address
+      }
+    });
+  }
+
+  // flower
+
+  String _getScientificName(String flower) {
+    const scientificNames = {
+      "Rose": "Rosa",
+      "Tulip": "Tulipa",
+      "Daffodil": "Narcissus",
+      "Sunflower": "Helianthus",
+      "Orchid": "Orchidaceae",
+      "Lily": "Lilium",
+      "Daisy": "Bellis perennis",
+      "Jasmine": "Jasminum",
+      "Marigold": "Tagetes",
+    };
+    return scientificNames[flower] ?? "Unknown";
+  }
+
+  final TextEditingController _searchController = TextEditingController();
+  final List<String> allFlowers = [
+    "Rose",
+    "Tulip",
+    "Daffodil",
+    "Sunflower",
+    "Orchid",
+    "Lily",
+    "Daisy",
+    "Jasmine",
+    "Marigold"
+  ];
+  List<String> displayedFlowers = [];
+  List<String> selectedFlowers = [];
+  File? _imageFile;
+
+//This is searc for flowers
+  void _searchFlowers(String query) {
+    setState(() {
+      displayedFlowers = allFlowers
+          .where((flower) => flower.toLowerCase().contains(query.toLowerCase()))
+          .toList();
+    });
+  }
+
+//Search for flowers
+  void _toggleFlowerSelection(String flower) {
+    setState(() {
+      if (selectedFlowers.contains(flower)) {
+        selectedFlowers.remove(flower);
+      } else {
+        selectedFlowers.add(flower);
+      }
+    });
+  }
+
+  //
+  String? selectedAddress;
   @override
+  void initState() {
+    super.initState();
+    displayedFlowers = List.from(allFlowers);
+  }
+
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
         title: const Text('Add Work'),
       ),
-      body: Padding(
-        padding: const EdgeInsets.all(16.0),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            const Text(
-              'Photo',
-              style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
-            ),
-            const SizedBox(height: 10),
-            Row(
-              children: [
-                Expanded(
-                  child: GestureDetector(
-                    onTap: _openCamera,
-                    child: Container(
-                      height: 120,
-                      decoration: BoxDecoration(
-                        color: const Color(0xFF6DBF80),
-                        borderRadius: BorderRadius.circular(12),
-                      ),
-                      child: const Center(
-                        child: Icon(Icons.camera_alt,
-                            size: 60, color: Colors.white),
-                      ),
-                    ),
+      body: SingleChildScrollView(
+        child: Padding(
+          padding: const EdgeInsets.all(16.0),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              // Expanded(
+              //   child: Search(
+              //     onAddressSelected: (value) {
+              //       setState(() {
+              //         selectedAddress = value;
+              //       });
+              //     },
+              //   ),
+              // ),
+              // if (selectedAddress != null)
+              //   Text(
+              //     "Selected Address: $selectedAddress",
+              //     style: const TextStyle(
+              //       fontSize: 18,
+              //       fontWeight: FontWeight.bold,
+              //     ),
+              //   ),
+              Container(
+                decoration: const BoxDecoration(
+                  gradient: LinearGradient(
+                    colors: [
+                      Color.fromARGB(255, 255, 255, 255),
+                      Color(0xFF6DBF80),
+                    ], // Green color for entire page with gradient
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
                   ),
                 ),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: GestureDetector(
-                    onTap: _pickFromGallery,
-                    child: Container(
-                      height: 120,
-                      decoration: BoxDecoration(
-                        color: const Color(0xFF6DBF80),
-                        borderRadius: BorderRadius.circular(12),
+                child: Padding(
+                  padding: const EdgeInsets.all(16.0),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const Text(
+                        'Photo',
+                        style: TextStyle(
+                            fontSize: 18, fontWeight: FontWeight.bold),
                       ),
-                      child: const Center(
-                        child: Icon(Icons.photo_library,
-                            size: 60, color: Colors.white),
-                      ),
-                    ),
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 20),
-            photos.isEmpty
-                ? const Center(child: Text('No photos added yet!'))
-                : Expanded(
-                    child: GridView.builder(
-                      itemCount: photos.length,
-                      gridDelegate:
-                          const SliverGridDelegateWithFixedCrossAxisCount(
-                        crossAxisCount: 3,
-                        crossAxisSpacing: 8,
-                        mainAxisSpacing: 8,
-                      ),
-                      itemBuilder: (context, index) {
-                        return Stack(
-                          children: [
-                            Positioned.fill(
-                              child: Image.file(
-                                photos[index],
-                                fit: BoxFit.cover,
+                      const SizedBox(height: 10),
+                      Row(
+                        children: [
+                          Expanded(
+                            child: GestureDetector(
+                              onTap: _openCamera,
+                              child: Container(
+                                height: 120,
+                                decoration: BoxDecoration(
+                                  color: const Color(0xFF6DBF80),
+                                  borderRadius: BorderRadius.circular(12),
+                                ),
+                                child: const Center(
+                                  child: Icon(Icons.camera_alt,
+                                      size: 60, color: Colors.white),
+                                ),
                               ),
                             ),
-                            Positioned(
-                              top: 0,
-                              right: 0,
-                              child: GestureDetector(
-                                onTap: () {
-                                  setState(() {
-                                    photos.removeAt(index);
-                                  });
-                                },
-                                child:
-                                    const Icon(Icons.delete, color: Colors.red),
+                          ),
+                          const SizedBox(width: 10),
+                          Expanded(
+                            child: GestureDetector(
+                              onTap: _pickFromGallery,
+                              child: Container(
+                                height: 120,
+                                decoration: BoxDecoration(
+                                  color: const Color(0xFF6DBF80),
+                                  borderRadius: BorderRadius.circular(12),
+                                ),
+                                child: const Center(
+                                  child: Icon(Icons.photo_library,
+                                      size: 60, color: Colors.white),
+                                ),
                               ),
                             ),
-                          ],
-                        );
-                      },
-                    ),
-                  ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-//
-//
-// View Photo
-//
-class PhotoViewer extends StatelessWidget {
-  final List<File> photos;
-  final Function(int) onDelete;
-
-  const PhotoViewer({required this.photos, required this.onDelete, super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(
-        title: const Text('Photo Viewer'),
-      ),
-      body: photos.isEmpty
-          ? const Center(child: Text('No photos added yet!'))
-          : GridView.builder(
-              padding: const EdgeInsets.all(8.0),
-              itemCount: photos.length,
-              gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                crossAxisCount: 2,
-                crossAxisSpacing: 8,
-                mainAxisSpacing: 8,
-              ),
-              itemBuilder: (context, index) {
-                return Stack(
-                  children: [
-                    // Photo
-                    Positioned.fill(
-                      child: Image.file(
-                        photos[index],
-                        fit: BoxFit.cover,
+                          ),
+                        ],
                       ),
-                    ),
-                    // Delete Icon Overlay
-                    Positioned(
-                      bottom: 8,
-                      left: 0,
-                      right: 0,
-                      child: Center(
-                        child: GestureDetector(
-                          onTap: () => onDelete(index),
-                          child: Container(
-                            decoration: BoxDecoration(
-                              color: Colors.white70,
-                              borderRadius: BorderRadius.circular(20),
+                      const SizedBox(height: 20),
+                      photos.isEmpty
+                          //// This
+                          ? const Center(child: Text('No photos added yet!'))
+                          : GridView.builder(
+                              shrinkWrap: true, // overflow
+                              physics:
+                                  NeverScrollableScrollPhysics(), // no scroll in grid
+                              itemCount: photos.length,
+                              gridDelegate:
+                                  const SliverGridDelegateWithFixedCrossAxisCount(
+                                crossAxisCount: 3,
+                                crossAxisSpacing: 8,
+                                mainAxisSpacing: 8,
+                              ),
+                              itemBuilder: (context, index) {
+                                return Stack(
+                                  children: [
+                                    Positioned.fill(
+                                      child: Image.file(
+                                        photos[index],
+                                        fit: BoxFit.cover,
+                                      ),
+                                    ),
+                                    Positioned(
+                                      top: 0,
+                                      right: 0,
+                                      child: GestureDetector(
+                                        onTap: () {
+                                          setState(() {
+                                            photos.removeAt(index);
+                                          });
+                                        },
+                                        child: const Icon(Icons.delete,
+                                            color: Colors.red),
+                                      ),
+                                    ),
+                                  ],
+                                );
+                              },
+                              ///////////////////////////////////////////
                             ),
-                            padding: const EdgeInsets.all(5),
-                            child: const Icon(
-                              Icons.delete_outline,
-                              size: 30,
-                              color: Colors.black54,
-                            ),
+
+                      const SizedBox(height: 20),
+                      Container(
+                        width: double.infinity,
+                        height: 250, // Adjust
+                        decoration: BoxDecoration(
+                          image: DecorationImage(
+                            image: AssetImage(
+                                'assets/green_grass.jpg'), // Add grass image path from other page here
+                            fit: BoxFit.cover,
                           ),
                         ),
                       ),
-                    ),
-                  ],
-                );
-              },
-            ),
+
+                      //////////////////
+                      ///const SizedBox(height: 16),
+                      Container(
+                        width: 300, //width of search field
+                        height: 400,
+                        padding: const EdgeInsets.all(8.0),
+                        child: Column(
+                          children: [
+                            TextField(
+                              onChanged: (value) {
+                                setState(() {
+                                  _runFilter(value); // filter
+                                });
+                              },
+                              decoration: InputDecoration(
+                                contentPadding: EdgeInsets.symmetric(
+                                    vertical: 16.0, horizontal: 12.0),
+                                border: OutlineInputBorder(
+                                  borderSide: BorderSide(
+                                      color: const Color.fromARGB(255, 0, 0,
+                                          0), // Change the color here
+                                      width: 5.0),
+                                  borderRadius: BorderRadius.circular(30),
+                                ),
+                                hintText: 'Search for the address',
+                                hintStyle: const TextStyle(
+                                  color: Color.fromARGB(255, 0, 0, 0),
+                                ),
+                              ),
+                            ),
+                            const SizedBox(height: 46),
+                            // Only display the selected address if one is selected
+                            if (_selectedAddress != null) ...[
+                              Container(
+                                decoration: BoxDecoration(
+                                  color: const Color(0xFF6DBF80),
+                                  borderRadius: BorderRadius.circular(16),
+                                ),
+                                child: ListTile(
+                                  title: Text(
+                                    _selectedAddress!.address, //show address
+                                    style: const TextStyle(
+                                      color: Colors.black,
+                                      fontWeight: FontWeight.bold,
+                                    ),
+                                  ),
+                                  onTap: () {
+                                    _toggleAddressSelection(
+                                        _selectedAddress!); // undo selected address3+
+                                  },
+                                  trailing: const Icon(
+                                    Icons.check,
+                                    color: Colors.white,
+                                  ),
+                                ),
+                              ),
+                            ] else if (_filteredAddressData.isNotEmpty) ...[
+                              Container(
+                                decoration: BoxDecoration(
+                                  color: const Color(0xFF6DBF80),
+                                  borderRadius: BorderRadius.circular(16),
+                                ),
+                                child: ListView.builder(
+                                  shrinkWrap: true,
+                                  physics: const NeverScrollableScrollPhysics(),
+                                  itemCount: _filteredAddressData.length,
+                                  itemBuilder: (context, index) {
+                                    final data = _filteredAddressData[index];
+                                    return ListTile(
+                                      title: Text(
+                                        data.address,
+                                        style: const TextStyle(
+                                          color: Colors.black,
+                                          fontWeight: FontWeight.bold,
+                                        ),
+                                      ),
+                                      onTap: () {
+                                        _toggleAddressSelection(
+                                            data); // Select the address
+                                      },
+                                    );
+                                  },
+                                ),
+                              ),
+                            ],
+                            // If nothing found and search is empty, show a message
+                            if (_filteredAddressData.isEmpty &&
+                                _selectedAddress == null) ...[
+                              const Center(
+                                child: Text('No addresses found'),
+                              ),
+                            ]
+                          ],
+                        ),
+                      ),
+                      ////////////////////////this
+
+                      const SizedBox(height: 16),
+                      Container(
+                        decoration: BoxDecoration(
+                          color: const Color(0xFF6DBF80), // Background color
+                          borderRadius:
+                              BorderRadius.circular(16), // Rounded corners
+                        ),
+                        padding: const EdgeInsets.all(
+                            16), // Padding inside the container
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            const Text(
+                              'Add Flowers',
+                              style: TextStyle(
+                                  fontSize: 18, fontWeight: FontWeight.bold),
+                            ),
+                            const SizedBox(height: 10),
+                            TextField(
+                              controller: _searchController,
+                              onChanged: _searchFlowers, // Function flowers
+                              decoration: InputDecoration(
+                                contentPadding: const EdgeInsets.symmetric(
+                                  vertical: 16.0,
+                                  horizontal: 12.0,
+                                ),
+                                border: OutlineInputBorder(
+                                  borderSide: const BorderSide(
+                                    color: Color.fromARGB(
+                                        255, 0, 0, 0), // Outline color
+                                    width: 2.0,
+                                  ),
+                                  borderRadius: BorderRadius.circular(30),
+                                ),
+                                hintText: 'Search flowers...',
+                                hintStyle: const TextStyle(
+                                  color: Color.fromARGB(255, 255, 255, 255),
+                                ),
+                                prefixIcon: const Icon(Icons.search,
+                                    color: Colors.grey),
+                              ),
+                            ),
+                            const SizedBox(height: 20),
+                            ListView.builder(
+                              shrinkWrap: true,
+                              physics: const NeverScrollableScrollPhysics(),
+                              itemCount: displayedFlowers.length,
+                              itemBuilder: (context, index) {
+                                final flower = displayedFlowers[index];
+                                final isSelected =
+                                    selectedFlowers.contains(flower);
+                                return ListTile(
+                                  title: Text(
+                                    flower,
+                                    style: TextStyle(
+                                      color: isSelected
+                                          ? const Color.fromARGB(
+                                              255, 255, 255, 255)
+                                          : Colors.black,
+                                      fontWeight: isSelected
+                                          ? FontWeight.bold
+                                          : FontWeight.normal,
+                                    ),
+                                  ),
+                                  subtitle: Text(_getScientificName(flower)),
+                                  trailing: IconButton(
+                                    icon: Icon(
+                                      isSelected ? Icons.close : Icons.add,
+                                      color: isSelected
+                                          ? Colors.red
+                                          : Colors.white,
+                                    ),
+                                    onPressed: () =>
+                                        _toggleFlowerSelection(flower),
+                                  ),
+                                  onTap: () => _toggleFlowerSelection(flower),
+                                );
+                              },
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              )
+            ],
+          ),
+        ),
+      ),
+      // All your widgets here
     );
   }
 }
-
-//new//
-//
-
-// class HomeScreen extends StatefulWidget {
-//   final List<CameraDescription> cameras;
-//   const HomeScreen({super.key, required this.cameras});
-
-//   @override
-//   State<HomeScreen> createState() => _HomeScreenState();
-// }
-
-// class _HomeScreenState extends State<HomeScreen> {
-//   List<File> selectedPhotos = []; // Stores selected/taken photos
-
-//   void _navigateToCamera() async {
-//     final photos = await Navigator.push(
-//       context,
-//       MaterialPageRoute(
-//           builder: (context) =>
-//               CameraPhotoScreen(camera: widget.cameras.first)),
-//     );
-
-//     if (photos != null && photos is List<File>) {
-//       setState(() {
-//         selectedPhotos.addAll(photos);
-//       });
-//     }
-//   }
-
-//   @override
-//   Widget build(BuildContext context) {
-//     return Scaffold(
-//       appBar: AppBar(title: const Text("Home Screen")),
-//       body: selectedPhotos.isEmpty
-//           ? const Center(
-//               child: Text(
-//                 "No photos yet. Tap '+' to add photos.",
-//                 style: TextStyle(fontSize: 18),
-//               ),
-//             )
-//           : GridView.builder(
-//               padding: const EdgeInsets.all(10),
-//               gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-//                 crossAxisCount: 3, // 3 images per row
-//                 crossAxisSpacing: 5,
-//                 mainAxisSpacing: 5,
-//               ),
-//               itemCount: selectedPhotos.length,
-//               itemBuilder: (context, index) {
-//                 return Image.file(
-//                   selectedPhotos[index],
-//                   fit: BoxFit.cover,
-//                 );
-//               },
-//             ),
-//       floatingActionButton: FloatingActionButton(
-//         onPressed: _navigateToCamera,
-//         backgroundColor: Colors.deepPurple,
-//         child: const Icon(Icons.add_a_photo),
-//       ),
-//     );
-//   }
-// }
 
 //Upload from library
 class UploadLibrary extends StatefulWidget {
@@ -515,6 +808,7 @@ class _CameraPhotoScreenState extends State<CameraPhotoScreen> {
   @override
   void initState() {
     super.initState();
+    // displayedFlowers = List.from(allFlowers);
     _controller = CameraController(widget.camera, ResolutionPreset.medium);
     _initializeControllerFuture = _controller.initialize();
   }
@@ -551,262 +845,69 @@ class _CameraPhotoScreenState extends State<CameraPhotoScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-        appBar: AppBar(
-          title: const Text("Take or Upload Photos"),
-          backgroundColor: Colors.deepPurple,
-          actions: [
+        // appBar: AppBar(
+        //   // title: const Text("Take or Upload Photos"),
+        //   // backgroundColor: Colors.deepPurple,
+        //   actions: [
+        //     TextButton(
+        //       onPressed: _done,
+        //       child: const Text(
+        //         "Done",
+        //         style: TextStyle(color: Colors.black, fontSize: 16),
+        //       ),
+        //     ),
+        //   ],
+        // ),
+        body: Column(
+      children: [
+        Expanded(
+          child: FutureBuilder<void>(
+            future: _initializeControllerFuture,
+            builder: (context, snapshot) {
+              if (snapshot.connectionState == ConnectionState.done) {
+                return CameraPreview(_controller);
+              } else {
+                return const Center(child: CircularProgressIndicator());
+              }
+            },
+          ),
+        ),
+        const SizedBox(height: 10),
+        Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
             TextButton(
               onPressed: _done,
               child: const Text(
                 "Done",
-                style: TextStyle(color: Colors.white, fontSize: 16),
+                style: TextStyle(color: Colors.black, fontSize: 16),
+              ),
+            ),
+            GestureDetector(
+              onTap: _takePhoto,
+              child: Container(
+                width: 80.0, // Outer black circle size
+                height: 80.0,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  color: Colors.black, // Outer black color
+                ),
+                child: Center(
+                  child: Container(
+                    width: 60.0, // Inner red circle size
+                    height: 60.0,
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      color: Colors.red, // Inner red color
+                    ),
+                  ),
+                ),
               ),
             ),
           ],
         ),
-        body: Column(
-          children: [
-            Expanded(
-              child: FutureBuilder<void>(
-                future: _initializeControllerFuture,
-                builder: (context, snapshot) {
-                  if (snapshot.connectionState == ConnectionState.done) {
-                    return CameraPreview(_controller);
-                  } else {
-                    return const Center(child: CircularProgressIndicator());
-                  }
-                },
-              ),
-            ),
-            const SizedBox(height: 10),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-              children: [
-                ElevatedButton.icon(
-                  onPressed: _takePhoto,
-                  icon: const Icon(Icons.camera_alt),
-                  label: const Text("Take Photo"),
-                  style: ElevatedButton.styleFrom(
-                      backgroundColor: Colors.deepPurple,
-                      foregroundColor: Colors.white),
-                ),
-              ],
-            ),
-            const SizedBox(height: 10),
-            //     Expanded(
-            //       child: GridView.builder(
-            //         padding: const EdgeInsets.all(10),
-            //         gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-            //           crossAxisCount: 3,
-            //           crossAxisSpacing: 5,
-            //           mainAxisSpacing: 5,
-            //         ),
-            //         itemCount: photos.length,
-            //         itemBuilder: (context, index) {
-            //           return Stack(
-            //             alignment: Alignment.topRight,
-            //             children: [
-            //               Image.file(
-            //                 photos[index],
-            //                 fit: BoxFit.cover,
-            //                 width: double.infinity,
-            //                 height: double.infinity,
-            //               ),
-            //               IconButton(
-            //                 icon: const Icon(Icons.delete, color: Colors.red),
-            //                 onPressed: () {
-            //                   setState(() {
-            //                     photos.removeAt(index);
-            //                   });
-            //                 },
-            //               ),
-            //             ],
-            //           );
-            //         },
-            //       ),
-            //     ),
-          ],
-        ));
+        const SizedBox(height: 10),
+      ],
+    ));
   }
 }
-
-//
-
-// class TakePictureScreen extends StatefulWidget {
-//   final CameraDescription camera;
-
-//   const TakePictureScreen({super.key, required this.camera});
-
-//   @override
-//   State<TakePictureScreen> createState() => CameraScreen();
-// }
-
-// class CameraScreen extends State<TakePictureScreen> {
-//   List<dynamic> pictures = [];
-//   //   setState(() {
-//   //   pictures.add(image.path);
-//   // });
-
-//   late CameraController _controller;
-//   late Future<void> _initializeControllerFuture;
-//   dynamic cameraPhoto = ImageSource.camera;
-
-//   @override
-//   Widget build(BuildContext context) {
-//     return Scaffold(
-//       appBar: AppBar(title: const Text('Take a picture')),
-//       body: FutureBuilder<void>(
-//         future: _initializeControllerFuture,
-//         builder: (context, snapshot) {
-//           if (snapshot.connectionState == ConnectionState.done) {
-//             // If the Future is complete, display the preview.
-//             return CameraPreview(_controller);
-//           } else {
-//             return const Center(child: CircularProgressIndicator());
-//           }
-//         },
-//       ),
-//       floatingActionButton: FloatingActionButton(
-//         // Provide an onPressed callback.
-//         onPressed: () async {
-//           // Take the Picture in a try / catch block. If anything goes wrong,
-//           // catch the error.
-//           try {
-//             // Ensure that the camera is initialized.
-//             await _initializeControllerFuture;
-
-//             // Attempt to take a picture and get the file `image`
-//             // where it was saved.
-//             final image = await _controller.takePicture();
-
-//             if (!context.mounted) return;
-
-//             setState(() {
-//               pictures.add(image.path);
-//             });
-
-//             print("Picture saved at: ${image.path}");
-//             print("Current pictures: $pictures");
-
-//             // If the picture was taken, display it on a new screen.
-
-//             pictures.add(image.path);
-//             await Navigator.of(context).push(
-//               MaterialPageRoute(
-//                 builder: (context) =>
-//                     DisplayPictureScreen(imagePath: image.path),
-//               ),
-//             );
-//           } catch (e) {
-//             // If an error occurs, log the error to the console.
-//             print(e);
-//           }
-//         },
-//         child: const Icon(Icons.camera_alt),
-//       ),
-//     );
-//   }
-
-//   @override
-//   void initState() {
-//     super.initState();
-//     // display the current output from the Camera,
-
-//     _controller = CameraController(
-//       // Get a specific camera from the list of available cameras.
-//       widget.camera,
-
-//       ResolutionPreset.medium,
-//     );
-
-//     _initializeControllerFuture = _controller.initialize();
-//   }
-
-//   @override
-//   void dispose() {
-//     // Dispose of the controller when the widget is disposed.
-//     _controller.dispose();
-//     super.dispose();
-//   }
-// }
-
-// class DisplayPictureScreen extends StatelessWidget {
-//   final String imagePath;
-
-//   const DisplayPictureScreen({super.key, required this.imagePath});
-
-//   @override
-//   Widget build(BuildContext context) {
-//     return Scaffold(
-//       appBar: AppBar(title: const Text('Display the Picture')),
-//       // The image is stored as a file on the device. Use the `Image.file`
-//       // constructor with the given path to display the image.
-//       body: Image.file(File(imagePath)),
-//     );
-//   }
-// }
-
-//Permssion done
-//
-// class _CameraAppState extends State<CameraApp> {
-//   late CameraController controller;
-
-//   @override
-//   void initState() {
-//     super.initState();
-//     controller = CameraController(_cameras[0], ResolutionPreset.max);
-//     //1 would be the front camera
-//     controller.initialize().then((_) {
-//       if (!mounted) {
-//         return;
-//       }
-//       setState(() {});
-//     }).catchError((Object e) {
-//       if (e is CameraException) {
-//         switch (e.code) {
-//           case 'CameraAccessDenied':
-//             // Handle access errors here.
-//             break;
-//           default:
-//             // Handle other errors here.
-//             break;
-//         }
-//       }
-//     });
-//   }
-// }
-
-// dynamic denied= PermissionStatus.denied;
-// dynamic granted= PermissionStatus.granted;
-// final status = await Permission.camera.request();
-
-//  setState(() {
-//   _permissionStatus = status; // Update the permission status
-//   });
-//   Future<void> _requestPermission() async {
-
-//     if (status.isGranted) {
-//     // Permission granted, navigate to the next screen
-//     Navigator.push(
-//       context,
-//       MaterialPageRoute(builder: (context) => const CameraScreen()),
-//     );
-//   } else if (status.isDenied) {
-//     // Permission denied, show a message
-//     ScaffoldMessenger.of(context).showSnackBar(
-//       const SnackBar(content: Text("Camera permission is required to proceed.")),
-//     );
-//   }
-// }
-//  if( denied==true){
-
-//  }
-//  else if(granted){
-
-//  }
-// else if (status.isPermanentlyDenied) {
-//     ScaffoldMessenger.of(context).showSnackBar(
-//       const SnackBar(
-//         content: Text(
-//           "Camera permission is permanently denied. Please enable it in the app settings.",
-//         ),
