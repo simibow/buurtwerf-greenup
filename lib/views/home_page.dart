@@ -7,6 +7,7 @@ import 'package:geocoding/geocoding.dart';
 import 'package:industry_project/components/biodiversity_card.dart';
 import 'package:industry_project/components/map_viewer.dart';
 import 'package:industry_project/dto/work_dto.dart';
+import 'package:industry_project/share_screen.dart';
 import 'package:industry_project/utils/app_colors.dart';
 import 'package:industry_project/views/add_work_input_options.dart';
 import 'package:industry_project/views/map_page.dart';
@@ -124,8 +125,12 @@ class _HomePageState extends State<HomePage>
                             iconColor: Colors.white,
                             iconSize: 32,
                             onPressed: () {
-                              //push to share page @Sech,Karolina K.
-                            })
+                               Navigator.push(
+                                context,
+                                MaterialPageRoute(builder: (context) => ShareToSocials())
+                               );
+                            }
+                          )
                       ],
                     ),
                     AutoText(

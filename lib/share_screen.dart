@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 import 'plot_screen.dart';
 import 'main.dart';
-import 'package:share_plus/share_plus.dart';
 import 'dart:async';
 import 'dart:io';
 import 'package:path_provider/path_provider.dart';
 import 'package:flutter/services.dart';
+import 'package:share_plus/share_plus.dart';
 
 // This page allows the user to share certain data onto different social media channels/messages etc.
 class ShareToSocials extends StatefulWidget {
