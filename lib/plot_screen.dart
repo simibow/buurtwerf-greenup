@@ -1,7 +1,6 @@
 import 'package:industry_project/share_screen.dart';
 import 'package:flutter/material.dart';
 import 'main.dart';
-import 'dart:async';
 
 // This is the UI of the plot with the info like tiles, greened area and plant details.
 class PlotSpecificData extends StatefulWidget {
@@ -49,10 +48,10 @@ class _PlotSpecificDataState extends State<PlotSpecificData> {
         actions: [
           Ink( 
             decoration: ShapeDecoration(shape: CircleBorder(),
-            color: Color(0xFF65A97A)),
-            child: IconButton(
+            color: const Color(0xFF65A97A)),
+            child: const IconButton(
               onPressed: (null), 
-              icon: const Icon(Icons.edit, color: Colors.white,size: 20,), 
+              icon: Icon(Icons.edit, color: Colors.white,size: 20,), 
              ),
           ),
         ],
@@ -65,8 +64,8 @@ class _PlotSpecificDataState extends State<PlotSpecificData> {
           decoration: BoxDecoration(
             gradient: LinearGradient(
               colors: [
-                Color(0xFFFCFFFD), // Light greenish-white
-                Color(0xFF9EBFA3), // Green
+                const Color(0xFFFCFFFD), // Light greenish-white
+                const Color(0xFF9EBFA3), // Green
               ],
               begin: Alignment.topCenter, // Gradient starts at the top
               end: Alignment.bottomCenter, // Gradient ends at the bottom
@@ -89,7 +88,7 @@ class _PlotSpecificDataState extends State<PlotSpecificData> {
                   ),
                 ),
                 
-                SizedBox(height: 10,),
+                const SizedBox(height: 10,),
 
                 SizedBox(
                   height: 70, // Fixed height for the small images
@@ -149,7 +148,7 @@ class _PlotSpecificDataState extends State<PlotSpecificData> {
                   ),
                 ),
 
-                Padding(
+                const Padding(
                   padding: const EdgeInsets.only(top:15.0, bottom:15.0),
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
