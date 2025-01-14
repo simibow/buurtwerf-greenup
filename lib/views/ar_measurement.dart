@@ -12,6 +12,7 @@ import 'package:ar_flutter_plugin_flutterflow/datatypes/node_types.dart';
 import 'package:ar_flutter_plugin_flutterflow/datatypes/hittest_result_types.dart';
 import 'package:ar_flutter_plugin_flutterflow/models/ar_node.dart';
 import 'package:ar_flutter_plugin_flutterflow/models/ar_hittest_result.dart';
+// ignore: depend_on_referenced_packages
 import 'package:vector_math/vector_math_64.dart' as vector; // for 3D model rotation and placement
 import 'package:just_audio/just_audio.dart'; // for the model placement sound effects
 //import 'dart:math'as math; // for area calculation
@@ -277,7 +278,7 @@ class ARMeasurementState extends State<ARMeasurement> {
                           )
                         ),
                         // The tap animation on one of the corners
-                        Positioned(
+                        const Positioned(
                           top: 55,
                           left: 0,
                           child: PulseAnimation()
@@ -401,7 +402,7 @@ class ARMeasurementState extends State<ARMeasurement> {
                             )
                           ),
                           // The animation of the points being placed in a clockwise direction
-                          Positioned(
+                          const Positioned(
                             top: 0,
                             left: 0,
                             child: SizedBox(

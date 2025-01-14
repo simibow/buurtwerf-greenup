@@ -1,11 +1,13 @@
 import 'package:flutter/material.dart';
 
 class PulseAnimation extends StatefulWidget {
+  const PulseAnimation({super.key});
+
   @override
-  _PulseAnimationState createState() => _PulseAnimationState();
+  PulseAnimationState createState() => PulseAnimationState();
 }
 
-class _PulseAnimationState extends State<PulseAnimation>
+class PulseAnimationState extends State<PulseAnimation>
     with SingleTickerProviderStateMixin {
   late AnimationController _controller;
   // init the animations for the scale of the circle and its opacity
@@ -18,7 +20,7 @@ class _PulseAnimationState extends State<PulseAnimation>
 
     _controller = AnimationController(
       vsync: this,
-      duration: Duration(seconds: 2), // Full animation duration
+      duration: const Duration(seconds: 2), // Full animation duration
     ); 
 
     _scaleAnimation = Tween<double>(begin: 0.4, end: 1.1).animate( // start with a small circle and increase its scale

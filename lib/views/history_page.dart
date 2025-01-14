@@ -6,6 +6,8 @@ import 'package:intl/intl.dart'; // using ver ^0.19.0, since the slider package 
 import 'package:cloud_firestore/cloud_firestore.dart';
 
 class HistoryPage extends StatefulWidget {
+  const HistoryPage({super.key});
+
 
   @override
   State<HistoryPage> createState() => _HistoryPageState();
@@ -108,8 +110,8 @@ class _HistoryPageState extends State<HistoryPage> {
   Widget build(BuildContext context) {
     if (isLoading) {
       return Scaffold(
-        appBar: AppBar(title: Text('Garden Plots')),
-        body: Center(child: CircularProgressIndicator()),
+        appBar: AppBar(title: const Text('Garden Plots')),
+        body: const Center(child: CircularProgressIndicator()),
       );
     }
 
@@ -153,8 +155,8 @@ class _HistoryPageState extends State<HistoryPage> {
                           child: GestureDetector(
                             onTap: () {
                               // Handle marker tap
-                              // TODO: If needed, open overlay and navigate to individual plot page
-                              print('Tapped on marker at ${address['lat']}, ${address['lon']}');
+                              // If needed, open overlay and navigate to individual plot page
+                              debugPrint('Tapped on marker at ${address['lat']}, ${address['lon']}');
                             },
                             child: Image.asset(
                               'assets/images/marker.png', 
@@ -207,7 +209,7 @@ class _HistoryPageState extends State<HistoryPage> {
                   value: _selectedDate.millisecondsSinceEpoch.toDouble(),
                   min: fixedMonthStartDates.first.toDouble(), 
                   max: fixedMonthStartDates.last.toDouble(), 
-                  interval: Duration(days: 30).inMilliseconds.toDouble(),
+                  interval: const Duration(days: 30).inMilliseconds.toDouble(),
                   minorTicksPerInterval: 2,
                   showTicks: true,
                   showLabels: true,
@@ -216,14 +218,14 @@ class _HistoryPageState extends State<HistoryPage> {
                   // dateFormat: DateFormat.MMM(), //MMMd
                   // dateIntervalType: DateIntervalType.months, 
                   labelFormatterCallback: (value, label) {
-                    print('value is $value and label is $label');
+                    debugPrint('value is $value and label is $label');
                     final date = DateTime.fromMillisecondsSinceEpoch(value.toInt());
-                    print("Tick Value: $value (${DateFormat.yMMMd().format(date)})");
-                    print("Is Tick in Fixed Dates? ${fixedMonthStartDates.contains(value.toInt())}");
+                    debugPrint("Tick Value: $value (${DateFormat.yMMMd().format(date)})");
+                    debugPrint("Is Tick in Fixed Dates? ${fixedMonthStartDates.contains(value.toInt())}");
                     // Check if it's the first day of the month
                     if (date.day == 1) {
                       final formattedLabel = DateFormat.MMM().format(date);
-                      print("Label for this tick (1st of the month): $formattedLabel");
+                      debugPrint("Label for this tick (1st of the month): $formattedLabel");
                       return formattedLabel; // Return month abbreviation (e.g. Jan, Feb)
                     }
                     // Check if it's around the start of a month
@@ -236,16 +238,16 @@ class _HistoryPageState extends State<HistoryPage> {
       
                       // Format the label based on the closest month's start
                       final formattedLabel = DateFormat.MMM().format(closestStartOfMonth);
-                      print("Label for this tick (near month boundary): $formattedLabel");
+                      debugPrint("Label for this tick (near month boundary): $formattedLabel");
                       return formattedLabel;
                     }
-                    print("No label for this tick");
+                    debugPrint("No label for this tick");
                     return ''; // Return an empty string for other ticks
                   },
                   onChanged: (value) {
                     setState(() {
                       _selectedDate = DateTime.fromMillisecondsSinceEpoch(value.toInt());
-                      print("Slider Value Changed: $value (${DateFormat.yMMMd().format(_selectedDate)})");
+                      debugPrint("Slider Value Changed: $value (${DateFormat.yMMMd().format(_selectedDate)})");
                       // Round the value to the nearest two-week mark
                       // int twoWeeksInMs = Duration(days: 14).inMilliseconds;
                       // int roundedValue = ((value ~/ twoWeeksInMs) * twoWeeksInMs);
