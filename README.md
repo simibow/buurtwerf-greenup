@@ -8,6 +8,7 @@ Provide a brief description of your project, its purpose, and its main features.
 - [Usage](#usage)
 - [Code Structure](#code-structure)
 - [Running Tests](#running-tests)
+- [CI/CD](#cicd)
 - [Contributing](#contributing)
 
 ## Installation
@@ -73,6 +74,22 @@ To run the tests, use the following command:
 ```sh
 flutter test
 ```
+
+## CI/CD
+The CI/CD pipeline is configured to run on every push to the `develop` branch. The configuration file is located at `.gitlab-ci.yml`.
+It consists of the following stages:
+
+1. **Commit Cycle**: Analyze the code and run unit tests.
+   - Lint the code with `dart analyze`. It will check for any errors or warnings as `const` constructors, unused imports, etc.
+   - Run unit tests with `flutter test`. It will check if the code is working as expected by running the tests in the `test/unit` directory.
+2. **Acceptance Cycle**: Run integration and component test.
+   - Run integration tests with `flutter drive --target=test_driver/app.dart`. It will check if the app is working as expected by running the tests in the `test/integration` directory. (Not implemented yet)
+   - Run component tests with `flutter test test/component`. It will check if the components are working as expected by running the tests in the `test/component` directory.
+3. **Push to master**: Merge the changes to the `master` branch.
+   - Merge the changes to the `main` branch if all the previous stages pass.
+
+With this pipeline, we ensure that the code is working as expected and that the changes do not break the app.
+We can deploy at any time with confidence that the app from the `main` branch.
 
 ## Contributing
 1. Fork the repository.
