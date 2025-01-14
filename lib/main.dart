@@ -3,6 +3,8 @@ import 'package:components_toolbox/utils/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:industry_project/views/home_page.dart';
+import 'package:firebase_core/firebase_core.dart';
+import 'firebase_options.dart';
 
 Future<void> initColors() async {
   /// Set the color for the theme of the app (dark and light)
@@ -21,6 +23,7 @@ Future<void> initColors() async {
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
   initColors();
   AppDelegate.getInstance().localesString.value =
       await AppLocalizations.getSupportedLocales([]);
@@ -55,6 +58,7 @@ class MyApp extends StatelessWidget {
       theme: ThemeData(
         colorScheme: ColorScheme.fromSeed(seedColor: Colors.deepPurple),
         useMaterial3: true,
+        fontFamily: 'Figtree'
       ),
       home: const HomePage(),
       // home: const chooseInputMethod(), Testing Karolina
