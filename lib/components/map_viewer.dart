@@ -2,6 +2,7 @@ import 'package:components_toolbox/components_toolbox.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:industry_project/dto/work_dto.dart';
+import 'package:industry_project/plot_screen.dart';
 import 'package:latlong2/latlong.dart';
 
 class MapViewer extends StatefulWidget {
@@ -184,6 +185,13 @@ class _CustomMarkerState extends State<CustomMarker> {
                               onTap: () {
                                 debugPrint(
                                     "Viewing ${widget.workPointList.value[widget.index].address}");
+                                Navigator.push(
+                                    context,
+                                    MaterialPageRoute(
+                                        builder: (context) => PlotSpecificData(
+                                              work: widget.workPointList
+                                                  .value[widget.index],
+                                            )));
                               },
                               child: RoundedContainer(
                                 color:
@@ -210,12 +218,6 @@ class _CustomMarkerState extends State<CustomMarker> {
             ),
             GestureDetector(
               onTap: () {
-                ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-                  content: AutoText(
-                    "Address: ${widget.workPointList.value[widget.index].address}",
-                    textColor: Colors.white,
-                  ),
-                ));
                 setState(() {
                   widget.markerIndex.value = widget.index;
                 });

@@ -2,9 +2,8 @@
 
 import 'package:components_toolbox/components_toolbox.dart';
 import 'package:flutter/material.dart';
-//import 'package:industry_project/components/map_viewer.dart';
-import 'package:industry_project/dto/work_dto.dart';
 import 'package:flutter_map/flutter_map.dart';
+import 'package:industry_project/dto/work_dto.dart';
 import 'package:latlong2/latlong.dart';
 
 class MapPage extends StatefulWidget {
@@ -72,7 +71,8 @@ class _MapPageState extends State<MapPage> {
           FlutterMap(
             mapController: _mapController,
             options: const MapOptions(
-              initialCenter: LatLng(51.419367, 5.458575), // Center the map over Bennekel
+              initialCenter:
+                  LatLng(51.419367, 5.458575), // Center the map over Bennekel
               initialZoom: 15,
             ),
             children: [
@@ -109,7 +109,7 @@ class _MapPageState extends State<MapPage> {
                 color: Colors.grey[200],
                 borderRadius: BorderRadius.circular(16),
                 boxShadow: const [
-                 BoxShadow(
+                  BoxShadow(
                     color: Colors.black26,
                     blurRadius: 10,
                     offset: Offset(0, 2),
