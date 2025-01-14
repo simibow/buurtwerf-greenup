@@ -14,20 +14,22 @@ import 'package:ar_flutter_plugin_flutterflow/models/ar_node.dart';
 import 'package:ar_flutter_plugin_flutterflow/models/ar_hittest_result.dart';
 import 'package:vector_math/vector_math_64.dart' as vector; // for 3D model rotation and placement
 import 'package:just_audio/just_audio.dart'; // for the model placement sound effects
-import 'dart:math'as math; // for area calculation
+//import 'dart:math'as math; // for area calculation
 // import components
 import 'package:industry_project/components/tap_animation.dart';
 import 'package:industry_project/components/tap_sequence_animation.dart';
-import 'add_work_page.dart';
+//import 'add_work_page.dart';
 
 // base code taken from the plugin's git: https://github.com/CariusLars/ar_flutter_plugin/blob/main/example/lib/examples/objectsonplanesexample.dart
 
 class ARMeasurement extends StatefulWidget {
+  const ARMeasurement({super.key});
+
   @override
-  _ARMeasurementState createState() => _ARMeasurementState();
+  ARMeasurementState createState() => ARMeasurementState();
 }
 
-class _ARMeasurementState extends State<ARMeasurement> {
+class ARMeasurementState extends State<ARMeasurement> {
   late ARSessionManager arSessionManager; // handles tracking, session configuration and ARView interactions
   late ARObjectManager arObjectManager; // handles AR objects like 3D models
   ARAnchorManager? arAnchorManager; // handles anchors in the AR scene
@@ -60,8 +62,7 @@ class _ARMeasurementState extends State<ARMeasurement> {
         appBar: AppBar(
           title: const Text('Area measurement'),
         ),
-        body: Container(
-            child: Stack(children: [
+        body: Stack(children: [
           ARView( // widget to render the AR scene
             onARViewCreated: onARViewCreated,
             planeDetectionConfig: PlaneDetectionConfig.horizontal, // enables detection of only horizontal planes
@@ -83,7 +84,7 @@ class _ARMeasurementState extends State<ARMeasurement> {
                         ),
                       ),
                     ),
-                    child: Text("Calculate Area")
+                    child: const Text("Calculate Area")
                   ),
                   TextButton( // Button to remove all anchors
                     onPressed: onRemoveEverything,
@@ -101,7 +102,7 @@ class _ARMeasurementState extends State<ARMeasurement> {
                   ),
                 ]),
           )
-        ])));
+        ]));
   }
 
   // void _startAnimationSequence() {
@@ -458,10 +459,10 @@ class _ARMeasurementState extends State<ARMeasurement> {
       showWorldOrigin: false,
       // handlePans: true, // FUTURE IMPROVEMENT: enable to edit anchor points by dragging
     );
-    this.arObjectManager!.onInitialize();
+    this.arObjectManager.onInitialize();
 
     this.arSessionManager.onPlaneOrPointTap = onPlaneOrPointTapped; // handle taps on detected planes or points
-    this.arObjectManager!.onNodeTap = onNodeTapped; // handle taps on 3D models
+    this.arObjectManager.onNodeTap = onNodeTapped; // handle taps on 3D models
     // Once the planes are detected, display the instructions modal
     this.arSessionManager.onPlaneDetected = (int planeCount) {
       if (planeCount > 0) {
@@ -481,9 +482,9 @@ class _ARMeasurementState extends State<ARMeasurement> {
     /*nodes.forEach((node) {
       this.arObjectManager.removeNode(node);
     });*/
-    anchors.forEach((anchor) {
-      this.arAnchorManager!.removeAnchor(anchor);
-    });
+    for (var anchor in anchors) {
+      arAnchorManager!.removeAnchor(anchor);
+    }
     anchors = [];
     anchorPositions = [];
   }
@@ -494,7 +495,7 @@ class _ARMeasurementState extends State<ARMeasurement> {
       audioDuration = await audioPlayer.setAudioSource(AudioSource.uri(Uri.parse('asset:///assets/sounds/anchor-placement.mp3')),
       initialPosition: Duration.zero, preload: true) ?? Duration.zero; // set the sound effect and add a fallback value
     } catch(e) {
-      print("Error loading sound effect: $e");
+      debugPrint("Error loading sound effect: $e");
       audioDuration = Duration.zero; // fallback value in case of an error
     }
   }
@@ -502,7 +503,7 @@ class _ARMeasurementState extends State<ARMeasurement> {
   // Print the number of nodes tapped in the AR scene; not significant for the rest of the code
   Future<void> onNodeTapped(List<String> nodes) async {
     var number = nodes.length;
-    print("Tapped $number node(s)");
+    debugPrint("Tapped $number node(s)");
     // assert(arSessionManager != null, "arSessionManager is not initialized.");
     // arSessionManager.onError("Tapped $number node(s)");
     // if (this.arSessionManager != null) {
@@ -518,20 +519,21 @@ class _ARMeasurementState extends State<ARMeasurement> {
     var singleHitTestResult = hitTestResults.firstWhere(
         (hitTestResult) => hitTestResult.type == ARHitTestResultType.plane);
     // Ensure that nodes are placed only on detected planes
+    // ignore: unnecessary_null_comparison
     if (singleHitTestResult != null) {
       // Create a new anchor
       var newAnchor =
           ARPlaneAnchor(transformation: singleHitTestResult.worldTransform);
-      bool? didAddAnchor = await this.arAnchorManager!.addAnchor(newAnchor);
+      bool? didAddAnchor = await arAnchorManager!.addAnchor(newAnchor);
       if (didAddAnchor!) {
         try {
           await audioPlayer.play(); // play sound effect before the 3D model has loaded
           await audioPlayer.seek(Duration.zero); // reset the audio position to the start
         } catch(e) {
-          print("Error playing sound effect: $e");
+          debugPrint("Error playing sound effect: $e");
         }
-        print("Adding Node to Scene"); 
-        this.anchors.add(newAnchor); // add the anchor to the scene
+        debugPrint("Adding Node to Scene"); 
+        anchors.add(newAnchor); // add the anchor to the scene
         // drawPolygon(); // add lines between the anchor points
         // Fetch the position of the anchor
         vector.Vector3 position = vector.Vector3(
@@ -554,14 +556,14 @@ class _ARMeasurementState extends State<ARMeasurement> {
           scale: vector.Vector3(0.08, 0.08, 0.08), // 3D model scale
           position: vector.Vector3(0.0, 0.0, 0.0), // 3D model position
           rotation: vector.Vector4(1.0, 0.0, 0.0, 0.0)); // 3D model rotation
-        bool? didAddNodeToAnchor = await this.arObjectManager!.addNode(newNode, planeAnchor: newAnchor);
+        bool? didAddNodeToAnchor = await arObjectManager.addNode(newNode, planeAnchor: newAnchor);
         if (didAddNodeToAnchor!) {
-          this.nodes.add(newNode);
+          nodes.add(newNode);
         } else {
-          print("Adding Node to Anchor failed");
+          debugPrint("Adding Node to Anchor failed");
         }
       } else {
-        print("Adding Anchor failed");
+        debugPrint("Adding Anchor failed");
       }
       /*
       // To add a node to the tapped position without creating an anchor, use the following code (Please mind: the function onRemoveEverything has to be adapted accordingly!):
@@ -648,159 +650,159 @@ class _ARMeasurementState extends State<ARMeasurement> {
   // }
 
   // IMPLEMENTATION COMMENTED OUT
-  void addLineBetweenPoints(vector.Vector3 start, vector.Vector3 end) async {
-    if (start == end) {
-      print("Skipping zero-length line between identical points: $start and $end");
-      return; 
-    }
-    print("Adding line between Point A: $start and Point B: $end");
+  // void addLineBetweenPoints(vector.Vector3 start, vector.Vector3 end) async {
+  //   if (start == end) {
+  //     print("Skipping zero-length line between identical points: $start and $end");
+  //     return; 
+  //   }
+  //   print("Adding line between Point A: $start and Point B: $end");
 
-    // Set Y-coordinate to 0 for a flat plane
-    start.y = 0.0;
-    end.y = 0.0;
+  //   // Set Y-coordinate to 0 for a flat plane
+  //   start.y = 0.0;
+  //   end.y = 0.0;
 
-    // Calculate the midpoint between start and end
-    final midPoint = vector.Vector3(
-      (start.x + end.x) / 2,
-      0.0,
-      (start.z + end.z) / 2,
-    );
+  //   // Calculate the midpoint between start and end
+  //   final midPoint = vector.Vector3(
+  //     (start.x + end.x) / 2,
+  //     0.0,
+  //     (start.z + end.z) / 2,
+  //   );
 
-    // Calculate the direction vector
-    // final direction = vector.Vector3(end.x - start.x, 0.0, end.z - start.z);
-    final direction = end - start;
-    final length = direction.length; // Get the length of the line
-    final normalizedDirection = direction.normalized();
+  //   // Calculate the direction vector
+  //   // final direction = vector.Vector3(end.x - start.x, 0.0, end.z - start.z);
+  //   final direction = end - start;
+  //   final length = direction.length; // Get the length of the line
+  //   final normalizedDirection = direction.normalized();
 
-    // Calculate the rotation quaternion to align the cylinder/line with the direction
-    // final rotationQuaternion = vector.Quaternion.fromTwoVectors(vector.Vector3(0, 1, 0), normalizedDirection);
-    // final rotationQuaternion = vector.Quaternion.fromTwoVectors(
-    //   vector.Vector3(0, 0, 1), // Align with Blender's 'up' axis which is the z-axis
-    //   vector.Vector3(normalizedDirection.x, 0, normalizedDirection.z) // Flattened direction vector
-    // );
-    // // Convert Quaternion to Vector4
-    // final rotation = vector.Vector4(
-    //   rotationQuaternion.x,
-    //   rotationQuaternion.y,
-    //   rotationQuaternion.z,
-    //   rotationQuaternion.w,
-    // );
+  //   // Calculate the rotation quaternion to align the cylinder/line with the direction
+  //   // final rotationQuaternion = vector.Quaternion.fromTwoVectors(vector.Vector3(0, 1, 0), normalizedDirection);
+  //   // final rotationQuaternion = vector.Quaternion.fromTwoVectors(
+  //   //   vector.Vector3(0, 0, 1), // Align with Blender's 'up' axis which is the z-axis
+  //   //   vector.Vector3(normalizedDirection.x, 0, normalizedDirection.z) // Flattened direction vector
+  //   // );
+  //   // // Convert Quaternion to Vector4
+  //   // final rotation = vector.Vector4(
+  //   //   rotationQuaternion.x,
+  //   //   rotationQuaternion.y,
+  //   //   rotationQuaternion.z,
+  //   //   rotationQuaternion.w,
+  //   // );
 
-    // Calculate the rotation angle around the Y-axis (flat plane alignment)
-    final angle = math.atan2(normalizedDirection.z, normalizedDirection.x);
+  //   // Calculate the rotation angle around the Y-axis (flat plane alignment)
+  //   final angle = math.atan2(normalizedDirection.z, normalizedDirection.x);
 
-    final lineRotation = vector.Vector4(0.0, math.sin(angle / 2), 0.0, math.cos(angle / 2)); // Rotation around Y-axis
+  //   final lineRotation = vector.Vector4(0.0, math.sin(angle / 2), 0.0, math.cos(angle / 2)); // Rotation around Y-axis
 
-    // Corrective rotation to align Z-up to Y-up
-    final correctiveRotation = vector.Vector4(0.7071, 0.0, 0.0, 0.7071); // 90 degrees around X-axis
+  //   // Corrective rotation to align Z-up to Y-up
+  //   final correctiveRotation = vector.Vector4(0.7071, 0.0, 0.0, 0.7071); // 90 degrees around X-axis
 
-    // Combine rotations (corrective rotation * line rotation)
-    final rotation = multiplyQuaternions(correctiveRotation, lineRotation);
+  //   // Combine rotations (corrective rotation * line rotation)
+  //   final rotation = multiplyQuaternions(correctiveRotation, lineRotation);
 
-    // Convert the rotation into a quaternion
-    // final rotation = vector.Vector4(0.0, math.sin(angle / 2), 0.0, math.cos(angle / 2));
+  //   // Convert the rotation into a quaternion
+  //   // final rotation = vector.Vector4(0.0, math.sin(angle / 2), 0.0, math.cos(angle / 2));
 
-    print("Midpoint: $midPoint");
-    print("Direction: $normalizedDirection");
-    print("Length: $length");
-    print("Rotation Quaternion: $rotation");
-    print("Angle: $angle (radians), ${angle * (180 / math.pi)} (degrees)");
+  //   print("Midpoint: $midPoint");
+  //   print("Direction: $normalizedDirection");
+  //   print("Length: $length");
+  //   print("Rotation Quaternion: $rotation");
+  //   print("Angle: $angle (radians), ${angle * (180 / math.pi)} (degrees)");
 
-    // Create a cylinder to represent the line
-    // source for model: https://sketchfab.com/3d-models/cylinder-transparent-tall-artistic-reference-fc47102c6e0745dba4c1b541d08bc89a
-    final lineNode = ARNode(
-      type: NodeType.webGLB, // localGLTF2
-      uri: "https://raw.githubusercontent.com/KhronosGroup/glTF-Sample-Assets/blob/main/Models/GlassVaseFlowers/glTF-Binary/GlassVaseFlowers.glb", // "assets/models/scene.gltf"
-      scale: vector.Vector3(0.01, length / 2, 0.01), // Scale: radius = 0.01, height = half of length
-      position: midPoint,
-      rotation: rotation,
-    );
+  //   // Create a cylinder to represent the line
+  //   // source for model: https://sketchfab.com/3d-models/cylinder-transparent-tall-artistic-reference-fc47102c6e0745dba4c1b541d08bc89a
+  //   final lineNode = ARNode(
+  //     type: NodeType.webGLB, // localGLTF2
+  //     uri: "https://raw.githubusercontent.com/KhronosGroup/glTF-Sample-Assets/blob/main/Models/GlassVaseFlowers/glTF-Binary/GlassVaseFlowers.glb", // "assets/models/scene.gltf"
+  //     scale: vector.Vector3(0.01, length / 2, 0.01), // Scale: radius = 0.01, height = half of length
+  //     position: midPoint,
+  //     rotation: rotation,
+  //   );
 
-    // Add the line to the AR scene
-    final didAddNode = await arObjectManager.addNode(lineNode);
-    if (didAddNode != null) {
-      nodes.add(lineNode); // Keep track of the added line
-    } else {
-      print("Failed to add line node");
-    }
+  //   // Add the line to the AR scene
+  //   final didAddNode = await arObjectManager.addNode(lineNode);
+  //   if (didAddNode != null) {
+  //     nodes.add(lineNode); // Keep track of the added line
+  //   } else {
+  //     print("Failed to add line node");
+  //   }
     
-  }
+  // }
 
   // IMPLEMENTATION COMMENTED OUT
-  vector.Vector4 multiplyQuaternions(vector.Vector4 q1, vector.Vector4 q2) {
-    final x1 = q1.x, y1 = q1.y, z1 = q1.z, w1 = q1.w;
-    final x2 = q2.x, y2 = q2.y, z2 = q2.z, w2 = q2.w;
+  // vector.Vector4 multiplyQuaternions(vector.Vector4 q1, vector.Vector4 q2) {
+  //   final x1 = q1.x, y1 = q1.y, z1 = q1.z, w1 = q1.w;
+  //   final x2 = q2.x, y2 = q2.y, z2 = q2.z, w2 = q2.w;
 
-    return vector.Vector4(
-      w1 * x2 + x1 * w2 + y1 * z2 - z1 * y2, // x
-      w1 * y2 - x1 * z2 + y1 * w2 + z1 * x2, // y
-      w1 * z2 + x1 * y2 - y1 * x2 + z1 * w2, // z
-      w1 * w2 - x1 * x2 - y1 * y2 - z1 * z2  // w
-    );
-  }
+  //   return vector.Vector4(
+  //     w1 * x2 + x1 * w2 + y1 * z2 - z1 * y2, // x
+  //     w1 * y2 - x1 * z2 + y1 * w2 + z1 * x2, // y
+  //     w1 * z2 + x1 * y2 - y1 * x2 + z1 * w2, // z
+  //     w1 * w2 - x1 * x2 - y1 * y2 - z1 * z2  // w
+  //   );
+  // }
 
-  // IMPLEMENTATION COMMENTED OUT
-  void debugLineBetweenPoints() async {
-    // Define two sets of start and end points for the lines
-    final startA = vector.Vector3(0.0, 0.0, 0.0); // Line 1 Start
-    // final endA = vector.Vector3(1.0, 0.0, 1.0);   // Line 1 End
+  // // IMPLEMENTATION COMMENTED OUT
+  // void debugLineBetweenPoints() async {
+  //   // Define two sets of start and end points for the lines
+  //   final startA = vector.Vector3(0.0, 0.0, 0.0); // Line 1 Start
+  //   // final endA = vector.Vector3(1.0, 0.0, 1.0);   // Line 1 End
 
-    // final startB = vector.Vector3(-1.0, 0.0, 0.3); // Line 2 Start
-    // final endB = vector.Vector3(-1.0, 0.0, 1.0);  // Line 2 End
+  //   // final startB = vector.Vector3(-1.0, 0.0, 0.3); // Line 2 Start
+  //   // final endB = vector.Vector3(-1.0, 0.0, 1.0);  // Line 2 End
 
-    // Define a larger rotation around the X-axis
-    final angleInRadians = 10 * 3.141592653589793 / 180.0; // Convert degrees to radians
-    final sinHalfAngle = math.sin(angleInRadians / 2);
-    final cosHalfAngle = math.cos(angleInRadians / 2);
-    final rotationA = vector.Vector4(sinHalfAngle, 0.0, 0.0, cosHalfAngle);
-    final testRotation = vector.Vector4(0.0, 0.259, 0.0, 0.966);
-    // final rotationB = vector.Vector4(0.0, 0.0, 0.0, 0.0); 
+  //   // Define a larger rotation around the X-axis
+  //   final angleInRadians = 10 * 3.141592653589793 / 180.0; // Convert degrees to radians
+  //   final sinHalfAngle = math.sin(angleInRadians / 2);
+  //   final cosHalfAngle = math.cos(angleInRadians / 2);
+  //   final rotationA = vector.Vector4(sinHalfAngle, 0.0, 0.0, cosHalfAngle);
+  //   final testRotation = vector.Vector4(0.0, 0.259, 0.0, 0.966);
+  //   // final rotationB = vector.Vector4(0.0, 0.0, 0.0, 0.0); 
 
-    final lineNodeA = ARNode(
-      type: NodeType.webGLB, // localGLTF2
-      uri: "https://raw.githubusercontent.com/KhronosGroup/glTF-Sample-Assets/main/Models/GlassVaseFlowers/glTF-Binary/GlassVaseFlowers.glb", // "assets/models/scene.gltf"
-      scale: vector.Vector3(0.1, 0.4, 0.1), // Scale: radius = 0.01, height = half of length
-      position: startA,
-      rotation: testRotation,
-    );
+  //   final lineNodeA = ARNode(
+  //     type: NodeType.webGLB, // localGLTF2
+  //     uri: "https://raw.githubusercontent.com/KhronosGroup/glTF-Sample-Assets/main/Models/GlassVaseFlowers/glTF-Binary/GlassVaseFlowers.glb", // "assets/models/scene.gltf"
+  //     scale: vector.Vector3(0.1, 0.4, 0.1), // Scale: radius = 0.01, height = half of length
+  //     position: startA,
+  //     rotation: testRotation,
+  //   );
 
-    // final lineNodeB = ARNode(
-    //   type: NodeType.localGLTF2,
-    //   uri: "assets/models/scene.gltf",
-    //   scale: vector.Vector3(0.01, 1.00, 0.01), // Scale: radius = 0.01, height = half of length
-    //   position: startB,
-    //   rotation: rotationB,
-    // );
+  //   // final lineNodeB = ARNode(
+  //   //   type: NodeType.localGLTF2,
+  //   //   uri: "assets/models/scene.gltf",
+  //   //   scale: vector.Vector3(0.01, 1.00, 0.01), // Scale: radius = 0.01, height = half of length
+  //   //   position: startB,
+  //   //   rotation: rotationB,
+  //   // );
 
-    // Add the lines to the AR scene
-    final didAddNodeA = await arObjectManager.addNode(lineNodeA);
-    if (didAddNodeA != null) {
-      nodes.add(lineNodeA); // Keep track of the added line
-    } else {
-      print("Failed to add line node A");
-    }
+  //   // Add the lines to the AR scene
+  //   final didAddNodeA = await arObjectManager.addNode(lineNodeA);
+  //   if (didAddNodeA != null) {
+  //     nodes.add(lineNodeA); // Keep track of the added line
+  //   } else {
+  //     print("Failed to add line node A");
+  //   }
 
-    // final didAddNodeB = await arObjectManager.addNode(lineNodeB);
-    // if (didAddNodeB != null) {
-    //   nodes.add(lineNodeB); // Keep track of the added line
-    // } else {
-    //   print("Failed to add line node B");
-    // }
-  }
+  //   // final didAddNodeB = await arObjectManager.addNode(lineNodeB);
+  //   // if (didAddNodeB != null) {
+  //   //   nodes.add(lineNodeB); // Keep track of the added line
+  //   // } else {
+  //   //   print("Failed to add line node B");
+  //   // }
+  // }
 
   // Calculate polygon area
   void calculatePolygonArea() {
     if (anchorPositions.length < 3) {
-      print("At least 3 points are needed to calculate the area!");
+      debugPrint("At least 3 points are needed to calculate the area!");
       return;
     }
-    print("Anchor positions:");
+    debugPrint("Anchor positions:");
     for (var pos in anchorPositions) {
-      print("x: ${pos.x}, z: ${pos.z}");
+      debugPrint("x: ${pos.x}, z: ${pos.z}");
     }
     // calculate the area
     double area = _calculateShoelaceArea(anchorPositions);
-    print("Polygon Area: $area square units");
+    debugPrint("Polygon Area: $area square units");
     // open the modal for displaying the area
     showModalDialog(context, area);
   }
