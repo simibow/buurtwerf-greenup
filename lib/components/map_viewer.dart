@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:industry_project/dto/work_dto.dart';
 import 'package:latlong2/latlong.dart';
+import 'package:industry_project/plot_screen.dart';
 
 class MapViewer extends StatefulWidget {
   final ValueNotifier<List<WorkDto>> workPointList;
@@ -218,16 +219,43 @@ class _CustomMarkerState extends State<CustomMarker> {
                           Center(
                             child: GestureDetector(
                               onTap: () {
-                                debugPrint(
-                                    "Viewing ${widget.workPointList.value[widget.index].address}");
+                                debugPrint("Viewing ${widget.workPointList.value[widget.index].address}");
+                                
                               },
-                              child: RoundedContainer(
-                                color:
-                                    AppDelegate.getInstance().getColor("Dark"),
-                                width: 76,
-                                padding: 0,
-                                height: 20,
-                                radius: 14,
+                              // child: RoundedContainer(
+                              //   color:
+                              //       AppDelegate.getInstance().getColor("Dark"),
+                              //   width: 76,
+                              //   padding: 0,
+                              //   height: 20,
+                              //   radius: 14,
+                              //   child: const Center(
+                              //     child: AutoText(
+                              //       "View",
+                              //       fontSize: 9,
+                              //       fontFamily: 'Travelling',
+                              //       textColor: Colors.white,
+                              //     ),
+                              //   ),
+                              // ),
+                              child: TextButton(
+                                style: TextButton.styleFrom(
+                                  backgroundColor: AppDelegate.getInstance().getColor("Dark"), // Background color
+                                  shape: RoundedRectangleBorder(
+                                    borderRadius: BorderRadius.circular(14), // Rounded corners
+                                  ),
+                                  padding: EdgeInsets.zero, // No padding
+                                  minimumSize: const Size(76, 20), // Fixed size
+                                ),
+                                onPressed: () {
+                                  // Navigate to the specific page and pass the workDto
+                                  Navigator.push(
+                                    context,
+                                    MaterialPageRoute(
+                                      builder: (context) => PlotSpecificData(workDto: widget.workPointList.value[widget.index]),
+                                    ),
+                                  );
+                                },
                                 child: const Center(
                                   child: AutoText(
                                     "View",
@@ -236,7 +264,7 @@ class _CustomMarkerState extends State<CustomMarker> {
                                     textColor: Colors.white,
                                   ),
                                 ),
-                              ),
+                              )
                             ),
                           ),
                         ],
