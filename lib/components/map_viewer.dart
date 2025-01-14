@@ -16,38 +16,71 @@ class MapViewer extends StatefulWidget {
 }
 
 class _MapViewerState extends State<MapViewer> {
-  double _zoom = 18;
+  double _zoom = 16;
   final List<LatLng> _latLngList = [];
   List<Marker> _markers = [];
   final ValueNotifier<bool> _markersHasLoaded = ValueNotifier(false);
   final ValueNotifier<int> _markerIndex = ValueNotifier(0);
 
+  // initMarkers() async {
+  //   setState(() {
+  //     _markersHasLoaded.value = false;
+  //   });
+  //   for (var i = 0; i < widget.workPointList.value.length; i++) {
+  //     _latLngList.add(LatLng(widget.workPointList.value[i].latitude,
+  //         widget.workPointList.value[i].longitude));
+  //   }
+  //   await Future.delayed(const Duration(seconds: 1));
+  //   // setState(() {
+  //   _markers = _latLngList
+  //       .map((point) => Marker(
+  //             point: point,
+  //             width: 100,
+  //             height: 180,
+  //             alignment: Alignment.topCenter,
+  //             child: CustomMarker(
+  //               index: _latLngList.indexOf(point),
+  //               markerIndex: _markerIndex,
+  //               workPointList: widget.workPointList,
+  //             ),
+  //           ))
+  //       .toList();
+  //   _markersHasLoaded.value = true;
+  //   setState(() {});
+  //   // });
+  // }
+
   initMarkers() async {
     setState(() {
       _markersHasLoaded.value = false;
     });
-    for (var i = 0; i < widget.workPointList.value.length; i++) {
-      _latLngList.add(LatLng(widget.workPointList.value[i].latitude,
-          widget.workPointList.value[i].longitude));
+    try {
+      for (var i = 0; i < widget.workPointList.value.length; i++) {
+        _latLngList.add(LatLng(widget.workPointList.value[i].latitude, widget.workPointList.value[i].longitude));
+      }
+      debugPrint("Markers Loaded: $_latLngList");
+    } catch (e) {
+      debugPrint("Error loading markers: $e");
     }
+
+    // Create markers
     await Future.delayed(const Duration(seconds: 1));
-    // setState(() {
-    _markers = _latLngList
-        .map((point) => Marker(
-              point: point,
-              width: 100,
-              height: 180,
-              alignment: Alignment.topCenter,
-              child: CustomMarker(
-                index: _latLngList.indexOf(point),
-                markerIndex: _markerIndex,
-                workPointList: widget.workPointList,
-              ),
-            ))
-        .toList();
-    _markersHasLoaded.value = true;
-    setState(() {});
-    // });
+    setState(() {
+      _markers = _latLngList
+          .map((point) => Marker(
+                point: point,
+                width: 100,
+                height: 180,
+                alignment: Alignment.topCenter,
+                child: CustomMarker(
+                  index: _latLngList.indexOf(point),
+                  markerIndex: _markerIndex,
+                  workPointList: widget.workPointList,
+                ),
+              ))
+          .toList();
+      _markersHasLoaded.value = true;
+    });
   }
 
   @override
@@ -71,8 +104,10 @@ class _MapViewerState extends State<MapViewer> {
       page: FlutterMap(
         mapController: MapController(),
         options: MapOptions(
-          initialCenter: _latLngList.first,
+          initialCenter: _latLngList.isNotEmpty ? _latLngList.first : const LatLng(0, 0),
           initialZoom: _zoom,
+          interactionOptions: const InteractionOptions(
+            flags: InteractiveFlag.all & ~InteractiveFlag.rotate), // disable map rotation
           onPositionChanged: (position, hasGesture) {
             setState(() {
               _zoom = position.zoom!;
@@ -81,9 +116,10 @@ class _MapViewerState extends State<MapViewer> {
         ),
         children: [
           TileLayer(
-            minZoom: 1,
-            maxZoom: 25,
+            minZoom: 12,
+            maxZoom: 18,
             urlTemplate: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
+            userAgentPackageName: 'com.fontys.buurtwerf',
           ),
           if (_markers.isNotEmpty) MarkerLayer(markers: _markers),
         ],

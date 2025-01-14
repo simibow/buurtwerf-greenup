@@ -8,7 +8,7 @@ void main() {
     test('fromJson creates a valid WorkDto object', () {
       final json = {
         'address': '123 Main St',
-        'date': '2024-01-01',
+        'time': 1726347600000,
         'latitude': 12.34,
         'longitude': 56.78,
       };
@@ -16,7 +16,7 @@ void main() {
       final workDto = WorkDto.fromJson(json);
 
       expect(workDto.address, '123 Main St');
-      expect(workDto.date, DateTime(2024, 1, 1));
+      expect(workDto.time, 1726347600000);
       expect(workDto.latitude, 12.34);
       expect(workDto.longitude, 56.78);
       expect(workDto.numberOfTiles, 0);
@@ -25,9 +25,13 @@ void main() {
     test('toJson returns a valid JSON map', () {
       final workDto = WorkDto(
         address: '123 Main St',
-        date: DateTime(2024, 1, 1),
+        time: 1726347600000,
+        area: 10,
         latitude: 12.34,
         longitude: 56.78,
+        numberOfTiles: 30,
+        images: ["https://images.squarespace-cdn.com/content/58aa4fc51e5b6ce697e5bf40/1562931739073-I9TEQFMCIUQUE4V4WNBY/House+-+dutch+gardens.jpg?format=1500w&content-type=image%2Fjpeg"],
+        plants: ["Lavender", "Oak"]
       );
 
       final json = workDto.toJson();
@@ -41,27 +45,31 @@ void main() {
     test('toString returns a correct string representation', () {
       final workDto = WorkDto(
         address: '123 Main St',
-        date: DateTime(2024, 1, 1),
+        time: 1726347600000,
+        area: 10,
         latitude: 12.34,
         longitude: 56.78,
+        numberOfTiles: 30,
+        images: ["https://images.squarespace-cdn.com/content/58aa4fc51e5b6ce697e5bf40/1562931739073-I9TEQFMCIUQUE4V4WNBY/House+-+dutch+gardens.jpg?format=1500w&content-type=image%2Fjpeg"],
+        plants: ["Lavender", "Oak"]
       );
 
       final string = workDto.toString();
 
       expect(string,
-          'WorkDto{address: 123 Main St, date: 2024-01-01 00:00:00.000, latitude: 12.34, longitude: 56.78, numberOfTiles: 0}');
+          'WorkDto{address: 123 Main St, time: 1726347600000, area: 10, latitude: 12.34, longitude: 56.78, numberOfTiles: 0}');
     });
 
     test('fromJson handles missing optional fields', () {
       final json = {
         'address': '123 Main St',
-        'date': '2024-01-01',
+        'time': 1726347600000,
       };
 
       final workDto = WorkDto.fromJson(json);
 
       expect(workDto.address, '123 Main St');
-      expect(workDto.date, DateTime(2024, 1, 1));
+      expect(workDto.time, 1726347600000);
       expect(workDto.latitude, 0);
       expect(workDto.longitude, 0);
       expect(workDto.numberOfTiles, 0);
