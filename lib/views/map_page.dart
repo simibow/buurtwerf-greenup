@@ -4,6 +4,7 @@ import 'package:flutter_map/flutter_map.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:industry_project/dto/work_dto.dart';
 import 'package:industry_project/components/reusable_map.dart'; // Import the reusable CustomMap component
+import 'package:industry_project/plot_screen.dart';
 
 class MapPage extends StatefulWidget {
   final ValueNotifier<List<WorkDto>> workPointList;
@@ -109,6 +110,12 @@ class _MapPageState extends State<MapPage> {
               ElevatedButton(
                 onPressed: () {
                   // Add "See More" action here
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                        builder: (context) => PlotSpecificData(workDto: work,)
+                    )
+                  );
                 },
                 style: ElevatedButton.styleFrom(
                   backgroundColor: Colors.green.shade500,

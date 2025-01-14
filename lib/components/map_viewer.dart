@@ -2,8 +2,9 @@ import 'package:components_toolbox/components_toolbox.dart';
 import 'package:flutter/material.dart';
 import 'package:industry_project/dto/work_dto.dart';
 import 'package:latlong2/latlong.dart';
-import 'package:industry_project/components/reusable_map.dart';
+//import 'package:industry_project/components/reusable_map.dart';
 import 'package:flutter_map/flutter_map.dart';
+import 'package:industry_project/plot_screen.dart';
 
 class MapViewer extends StatefulWidget {
   final ValueNotifier<List<WorkDto>> workPointList;
@@ -18,8 +19,9 @@ class MapViewer extends StatefulWidget {
 }
 
 class _MapViewerState extends State<MapViewer> {
-  final double _zoom = 16;
+  double _zoom = 16;
   final List<LatLng> _latLngList = [];
+  List<Marker> _markers = [];
   final ValueNotifier<bool> _markersHasLoaded = ValueNotifier(false);
   final ValueNotifier<int> _markerIndex = ValueNotifier(0);
 
@@ -67,22 +69,40 @@ class _MapViewerState extends State<MapViewer> {
     // Create markers
     await Future.delayed(const Duration(seconds: 1));
 
-    _markers = _latLngList.map((point) {
-      return Marker(
-        point: point,
-        width: 60,
-        height: 60,
-        child: CustomMarker(
-          index: _latLngList.indexOf(point),
-          markerIndex: _markerIndex,
-          workPointList: widget.workPointList,
-          showWorkDetails: _showWorkDetails,
-        ),
-      );
-    }).toList();
+    setState(() {
+      _markers = _latLngList
+          .map((point) => Marker(
+                point: point,
+                width: 100,
+                height: 180,
+                alignment: Alignment.topCenter,
+                child: CustomMarker(
+                  index: _latLngList.indexOf(point),
+                  markerIndex: _markerIndex,
+                  workPointList: widget.workPointList,
+                ),
+              ))
+          .toList();
+      _markersHasLoaded.value = true;
+    });
 
-    _markersHasLoaded.value = true;
-    setState(() {});
+    // _markers = _latLngList.map((point) {
+    //   return Marker(
+    //     point: point,
+    //     width: 60,
+    //     height: 60,
+    //     alignment: Alignment.topCenter,
+    //     child: CustomMarker(
+    //       index: _latLngList.indexOf(point),
+    //       markerIndex: _markerIndex,
+    //       workPointList: widget.workPointList,
+    //       //showWorkDetails: _showWorkDetails,
+    //     ),
+    //   );
+    // }).toList();
+
+    // _markersHasLoaded.value = true;
+    // setState(() {});
   }
 
   @override
@@ -90,7 +110,8 @@ class _MapViewerState extends State<MapViewer> {
     super.initState();
     initMarkers();
     widget.workPointList.addListener(() {
-      initMarkers(); // Reinitialize markers when the workPointList changes
+      //initMarkers(); // Reinitialize markers when the workPointList changes
+      setState(() {});
     });
     _markerIndex.addListener(() {
       setState(() {});
@@ -102,14 +123,38 @@ class _MapViewerState extends State<MapViewer> {
     return Loader(
       value: _markersHasLoaded,
       icon: Icons.map,
-      page: CustomMap(
-        markers: _markers,
-        initialCenter: _latLngList.isNotEmpty ? _latLngList.first : const LatLng(0, 0),
-        initialZoom: _zoom,
+      // page: CustomMap(
+      //   markers: _markers,
+      //   initialCenter: _latLngList.isNotEmpty ? _latLngList.first : const LatLng(0, 0),
+      //   initialZoom: _zoom,
+      // ),
+      page: FlutterMap(
+        mapController: MapController(),
+        options: MapOptions(
+          initialCenter: _latLngList.isNotEmpty ? _latLngList.first : const LatLng(0, 0),
+          initialZoom: _zoom,
+          interactionOptions: const InteractionOptions(
+            flags: InteractiveFlag.all & ~InteractiveFlag.rotate), // disable map rotation
+          onPositionChanged: (position, hasGesture) {
+            setState(() {
+              _zoom = position.zoom!;
+            });
+          },
+        ),
+        children: [
+          TileLayer(
+            minZoom: 12,
+            maxZoom: 18,
+            urlTemplate: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
+            userAgentPackageName: 'com.fontys.buurtwerf',
+          ),
+          if (_markers.isNotEmpty) MarkerLayer(markers: _markers),
+        ],
       ),
     );
   }
 
+  // ignore: unused_element
   void _showWorkDetails(BuildContext context, WorkDto work) {
     showDialog(
         context: context,
@@ -197,14 +242,14 @@ class CustomMarker extends StatefulWidget {
   final int index;
   final ValueNotifier<int> markerIndex;
   final ValueNotifier<List<WorkDto>> workPointList;
-  final void Function(BuildContext, WorkDto) showWorkDetails;
+  //final void Function(BuildContext, WorkDto) showWorkDetails;
 
   const CustomMarker({
     super.key,
     required this.index,
     required this.markerIndex,
     required this.workPointList,
-    required this.showWorkDetails,
+    //required this.showWorkDetails,
   });
 
   @override
@@ -222,16 +267,16 @@ class _CustomMarkerState extends State<CustomMarker> {
 
   @override
   Widget build(BuildContext context) {
-    return Center(
-      child: GestureDetector(
-        onTap: () {
-          debugPrint("Viewing ${widget.workPointList.value[widget.index].address}");
-          widget.showWorkDetails(context, widget.workPointList.value[widget.index]);
-        },
-        child: Image.asset(
-          'assets/marker.png',
-          width: 60,
-          height: 60,
+    // return Center(
+    //   child: GestureDetector(
+    //     onTap: () {
+    //       debugPrint("Viewing ${widget.workPointList.value[widget.index].address}");
+    //       widget.showWorkDetails(context, widget.workPointList.value[widget.index]);
+    //     },
+    //     child: Image.asset(
+    //       'assets/marker.png',
+    //       width: 60,
+    //       height: 60,
     return Stack(
       children: [
         Column(
@@ -247,7 +292,7 @@ class _CustomMarkerState extends State<CustomMarker> {
                 color: widget.markerIndex.value == widget.index
                     ? AppDelegate.getInstance().getColor("AppBar")
                     : Colors.transparent,
-                height: 130,
+                height: 150,
                 width: 100,
                 padding: 2,
                 radius: 16,
@@ -322,8 +367,10 @@ class _CustomMarkerState extends State<CustomMarker> {
                                   shape: RoundedRectangleBorder(
                                     borderRadius: BorderRadius.circular(14), // Rounded corners
                                   ),
-                                  padding: EdgeInsets.zero, // No padding
-                                  minimumSize: const Size(76, 20), // Fixed size
+                                  //fixedSize: const Size(90, 5),
+                                  //maximumSize: const Size(85, 7),
+                                  //adding: const EdgeInsets.all(5.0), // No padding
+                                  minimumSize: const Size(76, 10), // Fixed size
                                 ),
                                 onPressed: () {
                                   // Navigate to the specific page and pass the workDto
@@ -369,7 +416,7 @@ class _CustomMarkerState extends State<CustomMarker> {
             ),
           ],
         ),
-      ),
+      ]
     );
   }
 }
