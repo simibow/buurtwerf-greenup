@@ -2,40 +2,53 @@
 
 class WorkDto {
   String address;
-  final DateTime date;
+  int time;
+  double area;
   double latitude;
   double longitude;
   int numberOfTiles;
+  List<String> images;
+  List<String> plants;
 
   WorkDto({
     required this.address,
-    required this.date,
-    this.latitude = 0,
-    this.longitude = 0,
-    this.numberOfTiles = 0,
+    required this.time,
+    required this.area,
+    required this.latitude,
+    required this.longitude,
+    required this.numberOfTiles,
+    required this.images,
+    required this.plants,
   });
 
   static WorkDto fromJson(Map<String, dynamic> json) {
     return WorkDto(
       address: json['address'],
-      date: DateTime.parse(json['date']),
-      latitude: json['latitude'] ?? 0,
-      longitude: json['longitude'] ?? 0,
+      time: json['time'],
+      area: json['area'],
+      latitude: json['lat'],
+      longitude: json['lon'],
+      numberOfTiles: json['tiles'],
+      images: List<String>.from(json['images']),
+      plants: List<String>.from(json['plants']),
     );
   }
 
   Map<String, dynamic> toJson() {
     return {
       'address': address,
-      'date':
-          "${date.year}-${date.month.toString().length == 1 ? '0${date.month}' : date.month}-${date.day.toString().length == 1 ? '0${date.day}' : date.day}",
+      'time': time,
+      'area': area,
       'latitude': latitude,
       'longitude': longitude,
+      'numberOfTiles': numberOfTiles,
+      'images': images,
+      'plants': plants
     };
   }
 
   @override
   String toString() {
-    return 'WorkDto{address: $address, date: $date, latitude: $latitude, longitude: $longitude, numberOfTiles: $numberOfTiles}';
+    return 'WorkDto{address: $address, time: $time, area: $area, latitude: $latitude, longitude: $longitude, numberOfTiles: $numberOfTiles, images: $images, plants: $plants}';
   }
 }

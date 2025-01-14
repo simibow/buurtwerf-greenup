@@ -18,21 +18,53 @@ class MapViewer extends StatefulWidget {
 }
 
 class _MapViewerState extends State<MapViewer> {
-  final double _zoom = 18;
+  final double _zoom = 16;
   final List<LatLng> _latLngList = [];
   final ValueNotifier<bool> _markersHasLoaded = ValueNotifier(false);
   final ValueNotifier<int> _markerIndex = ValueNotifier(0);
 
-  List<Marker> _markers = [];
+  // initMarkers() async {
+  //   setState(() {
+  //     _markersHasLoaded.value = false;
+  //   });
+  //   for (var i = 0; i < widget.workPointList.value.length; i++) {
+  //     _latLngList.add(LatLng(widget.workPointList.value[i].latitude,
+  //         widget.workPointList.value[i].longitude));
+  //   }
+  //   await Future.delayed(const Duration(seconds: 1));
+  //   // setState(() {
+  //   _markers = _latLngList
+  //       .map((point) => Marker(
+  //             point: point,
+  //             width: 100,
+  //             height: 180,
+  //             alignment: Alignment.topCenter,
+  //             child: CustomMarker(
+  //               index: _latLngList.indexOf(point),
+  //               markerIndex: _markerIndex,
+  //               workPointList: widget.workPointList,
+  //             ),
+  //           ))
+  //       .toList();
+  //   _markersHasLoaded.value = true;
+  //   setState(() {});
+  //   // });
+  // }
 
-  void initMarkers() async {
+  initMarkers() async {
     setState(() {
       _markersHasLoaded.value = false;
     });
-    _latLngList.clear(); // Clear the list before adding new points
-    for (var work in widget.workPointList.value) {
-      _latLngList.add(LatLng(work.latitude, work.longitude));
+    try {
+      for (var i = 0; i < widget.workPointList.value.length; i++) {
+        _latLngList.add(LatLng(widget.workPointList.value[i].latitude, widget.workPointList.value[i].longitude));
+      }
+      debugPrint("Markers Loaded: $_latLngList");
+    } catch (e) {
+      debugPrint("Error loading markers: $e");
     }
+
+    // Create markers
     await Future.delayed(const Duration(seconds: 1));
 
     _markers = _latLngList.map((point) {
@@ -200,6 +232,142 @@ class _CustomMarkerState extends State<CustomMarker> {
           'assets/marker.png',
           width: 60,
           height: 60,
+    return Stack(
+      children: [
+        Column(
+          // crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            GestureDetector(
+              onTap: () {
+                widget.index == widget.markerIndex.value
+                    ? widget.markerIndex.value = -1
+                    : widget.markerIndex.value = widget.markerIndex.value;
+              },
+              child: RoundedContainer(
+                color: widget.markerIndex.value == widget.index
+                    ? AppDelegate.getInstance().getColor("AppBar")
+                    : Colors.transparent,
+                height: 130,
+                width: 100,
+                padding: 2,
+                radius: 16,
+                child: widget.markerIndex.value == widget.index
+                    ? Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          SizedBox(
+                            width: 100,
+                            child: AutoText(
+                              widget.workPointList.value[widget.index].address,
+                              fontSize: 10,
+                              fontFamily: 'Travelling',
+                              fontWeight: FontWeight.bold,
+                              textColor: Colors.black,
+                              maxLines: 1,
+                            ),
+                          ),
+                          Padding(
+                            padding: const EdgeInsets.only(left: 11.0),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                AutoText(
+                                  "Tiles: ${widget.workPointList.value[widget.index].numberOfTiles.toString()}",
+                                  fontSize: 10,
+                                  fontFamily: 'Travelling',
+                                  textColor: Colors.black,
+                                  maxLines: 1,
+                                ),
+                                AutoText(
+                                  "Area: ${(widget.workPointList.value[widget.index].area).toString()} m²",
+                                  fontSize: 10,
+                                  fontFamily: 'Travelling',
+                                  textColor: Colors.black,
+                                ),
+                              ],
+                            ),
+                          ),
+                          Center(
+                            child: Image.network(
+                              "https://cloud.funda.nl/valentina_media/195/716/017_360x240.jpg",
+                              height: 48,
+                            ),
+                          ),
+                          Center(
+                            child: GestureDetector(
+                              onTap: () {
+                                debugPrint("Viewing ${widget.workPointList.value[widget.index].address}");
+                                
+                              },
+                              // child: RoundedContainer(
+                              //   color:
+                              //       AppDelegate.getInstance().getColor("Dark"),
+                              //   width: 76,
+                              //   padding: 0,
+                              //   height: 20,
+                              //   radius: 14,
+                              //   child: const Center(
+                              //     child: AutoText(
+                              //       "View",
+                              //       fontSize: 9,
+                              //       fontFamily: 'Travelling',
+                              //       textColor: Colors.white,
+                              //     ),
+                              //   ),
+                              // ),
+                              child: TextButton(
+                                style: TextButton.styleFrom(
+                                  backgroundColor: AppDelegate.getInstance().getColor("Dark"), // Background color
+                                  shape: RoundedRectangleBorder(
+                                    borderRadius: BorderRadius.circular(14), // Rounded corners
+                                  ),
+                                  padding: EdgeInsets.zero, // No padding
+                                  minimumSize: const Size(76, 20), // Fixed size
+                                ),
+                                onPressed: () {
+                                  // Navigate to the specific page and pass the workDto
+                                  Navigator.push(
+                                    context,
+                                    MaterialPageRoute(
+                                      builder: (context) => PlotSpecificData(workDto: widget.workPointList.value[widget.index]),
+                                    ),
+                                  );
+                                },
+                                child: const Center(
+                                  child: AutoText(
+                                    "View",
+                                    fontSize: 9,
+                                    fontFamily: 'Travelling',
+                                    textColor: Colors.white,
+                                  ),
+                                ),
+                              )
+                            ),
+                          ),
+                        ],
+                      )
+                    : Container(),
+              ),
+            ),
+            GestureDetector(
+              onTap: () {
+                // ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+                //   content: AutoText(
+                //     "Address: ${widget.workPointList.value[widget.index].address}",
+                //     textColor: Colors.white,
+                //   ),
+                // ));
+                setState(() {
+                  widget.markerIndex.value = widget.index;
+                });
+              },
+              child: Image.asset(
+                "assets/images/loc.png",
+                height: 48,
+              ),
+            ),
+          ],
         ),
       ),
     );
