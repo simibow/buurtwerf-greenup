@@ -186,8 +186,10 @@ class _AddWorkSliderPageState extends State<AddWorkSliderPage> {
                       Navigator.push(
                         context,
                         MaterialPageRoute(
-                          builder: (context) =>
-                              AddWorkScreen(cameras: _cameras),
+                          builder: (context) => AddWorkScreen(
+                            cameras: _cameras,
+                            tiles: _numberOfTiles.toInt(),
+                          ),
                         ),
                       );
                     },

@@ -2,32 +2,38 @@ import 'dart:async';
 import 'dart:io';
 
 import 'package:camera/camera.dart';
+import 'package:components_toolbox/components_toolbox.dart';
+import 'package:components_toolbox/utils/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
+import 'package:industry_project/utils/app_colors.dart';
 import 'package:permission_handler/permission_handler.dart';
+
 import 'views/home_page.dart';
-
-class MyApp extends StatelessWidget {
-  final List<CameraDescription> cameras;
-  const MyApp({super.key, required this.cameras});
-
-  @override
-  Widget build(BuildContext context) {
-    return MaterialApp(
-      title: 'Camera Permission App',
-      home: AddWorkScreen(cameras: cameras),
-    );
-  }
-}
+//
+// class MyApp extends StatelessWidget {
+//   final List<CameraDescription> cameras;
+//   const MyApp({super.key, required this.cameras});
+//
+//   @override
+//   Widget build(BuildContext context) {
+//     return MaterialApp(
+//       title: 'Camera Permission App',
+//       home: AddWorkScreen(cameras: cameras),
+//     );
+//   }
+// }
 
 //permission screen
 
 // Get the list of cameras on the device
-late List<CameraDescription> _cameras;
+// late List<CameraDescription> _cameras;
 
 class PermissionScreen extends StatefulWidget {
   final List<CameraDescription> cameras;
-  const PermissionScreen({super.key, required this.cameras});
+  final int tiles;
+  const PermissionScreen(
+      {super.key, required this.cameras, required this.tiles});
 
   @override
   State<PermissionScreen> createState() => _PermissionScreenState();
@@ -50,7 +56,10 @@ class _PermissionScreenState extends State<PermissionScreen> {
         Navigator.push(
             context,
             MaterialPageRoute(
-                builder: (context) => AddWorkScreen(cameras: widget.cameras)));
+                builder: (context) => AddWorkScreen(
+                      cameras: widget.cameras,
+                      tiles: widget.tiles,
+                    )));
       } else {
         ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
             content: Text("Camera permission is required to proceed.")));
@@ -77,15 +86,6 @@ class _PermissionScreenState extends State<PermissionScreen> {
   }
 }
 
-Future<void> main() async {
-  //load camera list when the app starts
-  WidgetsFlutterBinding.ensureInitialized();
-  _cameras = await availableCameras();
-  runApp(MyApp(cameras: _cameras));
-}
-
-//Attempt
-
 class AddressData {
   final String address;
 
@@ -111,9 +111,14 @@ final List<AddressData> _allAddressData = [
 ];
 
 class AddWorkScreen extends StatefulWidget {
+  final int tiles;
   final List<CameraDescription> cameras;
 
-  const AddWorkScreen({super.key, required this.cameras});
+  const AddWorkScreen({
+    super.key,
+    required this.cameras,
+    required this.tiles,
+  });
 
   @override
   State<AddWorkScreen> createState() => _AddWorkScreenState();
@@ -248,7 +253,9 @@ class _SearchAddress extends State<Search> {
 }
 
 class _AddWorkScreenState extends State<AddWorkScreen> {
+  final AppDelegate _appDelegate = AppDelegate.getInstance();
   final ImagePicker _picker = ImagePicker();
+
   List<File> photos = [];
   //  final List<File> _photos = []; might need this instead of the one above to store photos
 
@@ -354,46 +361,47 @@ class _AddWorkScreenState extends State<AddWorkScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(
-        backgroundColor: Colors.transparent,
-        title: const Text('Add Work'),
+    return Container(
+      decoration: const BoxDecoration(
+        gradient: LinearGradient(
+          colors: [
+            AppColors.topLinearGradient,
+            AppColors.bottomLinearGradient
+          ], // Green color for entire page with gradient
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+        ),
       ),
-      body: SingleChildScrollView(
-        child: Padding(
-          padding: const EdgeInsets.all(16.0),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              // Expanded(
-              //   child: Search(
-              //     onAddressSelected: (value) {
-              //       setState(() {
-              //         selectedAddress = value;
-              //       });
-              //     },
-              //   ),
-              // ),
-              // if (selectedAddress != null)
-              //   Text(
-              //     "Selected Address: $selectedAddress",
-              //     style: const TextStyle(
-              //       fontSize: 18,
-              //       fontWeight: FontWeight.bold,
-              //     ),
-              //   ),
-              Container(
-                decoration: const BoxDecoration(
-                  gradient: LinearGradient(
-                    colors: [
-                      Color.fromARGB(255, 255, 255, 255),
-                      Color(0xFF6DBF80),
-                    ], // Green color for entire page with gradient
-                    begin: Alignment.topCenter,
-                    end: Alignment.bottomCenter,
-                  ),
-                ),
-                child: Padding(
+      child: Scaffold(
+        backgroundColor: Colors.transparent,
+        appBar: AppBar(
+          backgroundColor: Colors.transparent,
+          title: const Text('Add Work'),
+        ),
+        body: SingleChildScrollView(
+          child: Padding(
+            padding: const EdgeInsets.all(16.0),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                // Expanded(
+                //   child: Search(
+                //     onAddressSelected: (value) {
+                //       setState(() {
+                //         selectedAddress = value;
+                //       });
+                //     },
+                //   ),
+                // ),
+                // if (selectedAddress != null)
+                //   Text(
+                //     "Selected Address: $selectedAddress",
+                //     style: const TextStyle(
+                //       fontSize: 18,
+                //       fontWeight: FontWeight.bold,
+                //     ),
+                //   ),
+                Padding(
                   padding: const EdgeInsets.all(16.0),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -486,54 +494,62 @@ class _AddWorkScreenState extends State<AddWorkScreen> {
 
                       const SizedBox(height: 40),
 
-                      Container(
-                        width: double.infinity,
-                        height: 250,
-                        decoration: const BoxDecoration(
-                          color: Color(0xFF6DBF80),
-                        ),
-                        child: Padding(
-                          padding: const EdgeInsets.symmetric(
-                              horizontal: 8, vertical: 16),
-                          child: Column(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: [
-                              Expanded(
-                                child: Image.asset(
-                                  'assets/images/stacked.png', // Replace
-                                  fit: BoxFit.contain,
-                                ),
+                      Padding(
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 8, vertical: 16),
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceAround,
+                          children: [
+                            Expanded(
+                              child: Image.asset(
+                                "assets/images/stacked.png",
                               ),
-                              const SizedBox(height: 8),
-                              TextFormField(
-                                decoration: const InputDecoration(
-                                  border: UnderlineInputBorder(),
-                                  labelText: 'Area:',
+                            ),
+                            const SizedBox(width: 8),
+                            SpacedColumn(
+                              children: [
+                                Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    AutoText(
+                                      "${(widget.tiles * 0.09).toStringAsPrecision(2)} m²",
+                                      fontSize: 24,
+                                      fontWeight: FontWeight.bold,
+                                      textColor: _appDelegate.getColor("Dark"),
+                                    ),
+                                    const AutoText("greened",
+                                        fontSize: 20,
+                                        fontWeight: FontWeight.w500),
+                                  ],
                                 ),
-                              ),
-                              const SizedBox(height: 8),
-                              TextFormField(
-                                decoration: const InputDecoration(
-                                  border: UnderlineInputBorder(),
-                                  labelText: 'Tiles:',
+                                Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    AutoText(
+                                      "nb_tiles".trWithArg(
+                                          context, {"tiles": widget.tiles}),
+                                      fontSize: 24,
+                                      fontWeight: FontWeight.bold,
+                                      textColor: _appDelegate.getColor("Dark"),
+                                    ),
+                                    const AutoText("removed",
+                                        fontSize: 20,
+                                        fontWeight: FontWeight.w500),
+                                  ],
                                 ),
-                              ),
-                            ],
-                          ),
+                              ],
+                            )
+                          ],
                         ),
                       ),
 
                       //////////////////
                       const SizedBox(height: 20),
                       Container(
-                        decoration: const BoxDecoration(
-                          color: Color(0xFF6DBF80),
-                          borderRadius: BorderRadius.only(
-                            topLeft: Radius.circular(20), // Top-left
-                            topRight: Radius.circular(20), // Top-right
-                            bottomLeft: Radius.circular(20), // Bottom-left
-                            bottomRight: Radius.circular(15), // Bottom-right
-                          ),
+                        decoration: BoxDecoration(
+                          color: const Color(0xFF6DBF80),
+                          borderRadius: BorderRadius.circular(20),
+                          boxShadow: [CustomShadows.regular.value],
                         ),
                         padding: const EdgeInsets.all(8.0),
                         child: Column(
@@ -650,6 +666,8 @@ class _AddWorkScreenState extends State<AddWorkScreen> {
                           color: const Color(0xFF6DBF80), // Background color
                           borderRadius:
                               BorderRadius.circular(16), // Rounded corners
+
+                          boxShadow: [CustomShadows.regular.value],
                         ),
                         padding: const EdgeInsets.all(
                             16), // Padding inside the container
@@ -733,40 +751,28 @@ class _AddWorkScreenState extends State<AddWorkScreen> {
                     ],
                   ),
                 ),
-              ),
-              const SizedBox(height: 20),
-              Align(
-                alignment: Alignment.bottomCenter,
-                child: ElevatedButton(
+                const SizedBox(height: 20),
+                RoundedButton(
                   onPressed: () {
-                    // Navigate to another page
                     Navigator.push(
                       context,
                       MaterialPageRoute(
                         builder: (context) =>
-                            HomePage(), // Correct syntax: Use the class name, not the file name
+                            const HomePage(), // Correct syntax: Use the class name, not the file name
                       ),
                     );
                   },
-                  child: const Text('Add Work'),
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: const Color.fromARGB(255, 14, 121, 18),
-                    padding: const EdgeInsets.symmetric(
-                        horizontal: 50, vertical: 15),
-                    textStyle: const TextStyle(fontSize: 18),
-                    shape: RoundedRectangleBorder(
-                      borderRadius:
-                          BorderRadius.circular(12), // Add border radius here
-                    ),
-                  ),
+                  color: AppDelegate.getInstance().getColor("Dark"),
+                  text: 'Add Work',
+                  textColor: Colors.white,
                 ),
-              ),
-              const SizedBox(height: 20),
-            ],
+                const SizedBox(height: 20),
+              ],
+            ),
           ),
         ),
+        // All your widgets here
       ),
-      // All your widgets here
     );
   }
 }
