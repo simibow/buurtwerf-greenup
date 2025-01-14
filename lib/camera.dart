@@ -91,12 +91,22 @@ class AddressData {
   AddressData(this.address);
 }
 
-// Example data for addresses
 final List<AddressData> _allAddressData = [
-  AddressData('123 Main Street, Springfield'),
-  AddressData('456 Elm Street, Gotham'),
-  AddressData('789 Maple Avenue, Metropolis'),
-  AddressData('101 Oak Lane, Smallville'),
+  AddressData('Bennekelstraat 129A, 5654 DD Eindhoven'),
+  AddressData('Bennekelstraat 131, 5654 DD Eindhoven'),
+  AddressData('Bennekelstraat 135, 5654 DD Eindhoven'),
+  AddressData('Bennekelstraat 95, 5654 DC Eindhoven'),
+  AddressData('Bennekelstraat 19, 5654 DB Eindhoven'),
+  AddressData('Bennekelstraat 121, 5654 DD Eindhoven'),
+  AddressData('Bennekelstraat 125, 5654 DD Eindhoven'),
+  AddressData('Bennekelstraat 137, 5654 DD Eindhoven'),
+  AddressData('Bennekelstraat 145, 5654 DD Eindhoven'),
+  AddressData('Bennekelstraat 151, 5654 DD Eindhoven'),
+  AddressData('Bennekelstraat 155, 5654 DD Eindhoven'),
+  AddressData('Bennekelstraat 159, 5654 DD Eindhoven'),
+  AddressData('Bennekelstraat 165, 5654 DD Eindhoven'),
+  AddressData('Bennekelstraat 171, 5654 DD Eindhoven'),
+  AddressData('Bennekelstraat 175, 5654 DD Eindhoven'),
 ];
 
 class AddWorkScreen extends StatefulWidget {
@@ -345,6 +355,7 @@ class _AddWorkScreenState extends State<AddWorkScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
+        backgroundColor: Colors.transparent,
         title: const Text('Add Work'),
       ),
       body: SingleChildScrollView(
@@ -472,7 +483,7 @@ class _AddWorkScreenState extends State<AddWorkScreen> {
                               ///////////////////////////////////////////
                             ),
 
-                      const SizedBox(height: 20),
+                      const SizedBox(height: 40),
 
                       Container(
                         width: double.infinity,
@@ -512,7 +523,7 @@ class _AddWorkScreenState extends State<AddWorkScreen> {
                       ),
 
                       //////////////////
-                      ///const SizedBox(height: 16),
+                      const SizedBox(height: 20),
                       Container(
                         decoration: const BoxDecoration(
                           color: Color(0xFF6DBF80),
