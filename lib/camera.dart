@@ -10,7 +10,6 @@ import 'package:permission_handler/permission_handler.dart';
 import 'dart:convert';
 import 'package:http/http.dart' as http;
 import 'package:searchfield/searchfield.dart';
-import 'package:sqflite/sqflite.dart';
 
 class MyApp extends StatelessWidget {
   final List<CameraDescription> cameras;
@@ -480,14 +479,40 @@ class _AddWorkScreenState extends State<AddWorkScreen> {
                             ),
 
                       const SizedBox(height: 20),
+
                       Container(
                         width: double.infinity,
-                        height: 250, // Adjust
+                        height: 250,
                         decoration: BoxDecoration(
-                          image: DecorationImage(
-                            image: AssetImage(
-                                'assets/green_grass.jpg'), // Add grass image path from other page here
-                            fit: BoxFit.cover,
+                          color: const Color(0xFF6DBF80),
+                        ),
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(
+                              horizontal: 8, vertical: 16),
+                          child: Column(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              Expanded(
+                                child: Image.asset(
+                                  'assets/grass.png', // Replace
+                                  fit: BoxFit.contain,
+                                ),
+                              ),
+                              const SizedBox(height: 8),
+                              TextFormField(
+                                decoration: const InputDecoration(
+                                  border: UnderlineInputBorder(),
+                                  labelText: 'Area:',
+                                ),
+                              ),
+                              const SizedBox(height: 8),
+                              TextFormField(
+                                decoration: const InputDecoration(
+                                  border: UnderlineInputBorder(),
+                                  labelText: 'Tiles:',
+                                ),
+                              ),
+                            ],
                           ),
                         ),
                       ),
@@ -495,11 +520,35 @@ class _AddWorkScreenState extends State<AddWorkScreen> {
                       //////////////////
                       ///const SizedBox(height: 16),
                       Container(
-                        width: 300, //width of search field
-                        height: 400,
+                        decoration: BoxDecoration(
+                          color: const Color(0xFF6DBF80),
+                          borderRadius: BorderRadius.only(
+                            topLeft: Radius.circular(20), // Top-left
+                            topRight: Radius.circular(20), // Top-right
+                            bottomLeft: Radius.circular(20), // Bottom-left
+                            bottomRight: Radius.circular(15), // Bottom-right
+                          ),
+                        ),
                         padding: const EdgeInsets.all(8.0),
                         child: Column(
                           children: [
+                            Align(
+                              alignment: Alignment
+                                  .centerLeft, // Keeps the text aligned to the left
+                              child: Padding(
+                                padding: EdgeInsets.only(
+                                    left: 10.0), // Slightly move to the right
+                                child: Text(
+                                  'Search for address',
+                                  style: TextStyle(
+                                    fontSize: 18,
+                                    fontWeight: FontWeight.bold,
+                                    color: Color.fromARGB(255, 255, 255, 255),
+                                  ),
+                                ),
+                              ),
+                            ),
+
                             TextField(
                               onChanged: (value) {
                                 setState(() {
@@ -534,7 +583,7 @@ class _AddWorkScreenState extends State<AddWorkScreen> {
                                   title: Text(
                                     _selectedAddress!.address, //show address
                                     style: const TextStyle(
-                                      color: Colors.black,
+                                      color: Colors.white,
                                       fontWeight: FontWeight.bold,
                                     ),
                                   ),
@@ -564,7 +613,7 @@ class _AddWorkScreenState extends State<AddWorkScreen> {
                                       title: Text(
                                         data.address,
                                         style: const TextStyle(
-                                          color: Colors.black,
+                                          color: Colors.white,
                                           fontWeight: FontWeight.bold,
                                         ),
                                       ),
@@ -604,7 +653,11 @@ class _AddWorkScreenState extends State<AddWorkScreen> {
                             const Text(
                               'Add Flowers',
                               style: TextStyle(
-                                  fontSize: 18, fontWeight: FontWeight.bold),
+                                fontSize: 18,
+                                fontWeight: FontWeight.bold,
+                                color: Color.fromARGB(
+                                    255, 255, 255, 255), // White text color
+                              ),
                             ),
                             const SizedBox(height: 10),
                             TextField(
@@ -618,7 +671,7 @@ class _AddWorkScreenState extends State<AddWorkScreen> {
                                 border: OutlineInputBorder(
                                   borderSide: const BorderSide(
                                     color: Color.fromARGB(
-                                        255, 0, 0, 0), // Outline color
+                                        255, 255, 255, 255), // Outline color
                                     width: 2.0,
                                   ),
                                   borderRadius: BorderRadius.circular(30),
