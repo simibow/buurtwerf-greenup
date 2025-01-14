@@ -948,69 +948,90 @@ class _CameraPhotoScreenState extends State<CameraPhotoScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-        // appBar: AppBar(
-        //   // title: const Text("Take or Upload Photos"),
-        //   // backgroundColor: Colors.deepPurple,
-        //   actions: [
-        //     TextButton(
-        //       onPressed: _done,
-        //       child: const Text(
-        //         "Done",
-        //         style: TextStyle(color: Colors.black, fontSize: 16),
-        //       ),
-        //     ),
-        //   ],
-        // ),
-        body: Column(
-      children: [
-        Expanded(
-          child: FutureBuilder<void>(
-            future: _initializeControllerFuture,
-            builder: (context, snapshot) {
-              if (snapshot.connectionState == ConnectionState.done) {
-                return CameraPreview(_controller);
-              } else {
-                return const Center(child: CircularProgressIndicator());
-              }
-            },
+      // appBar: AppBar(
+      //   // title: const Text("Take or Upload Photos"),
+      //   // backgroundColor: Colors.deepPurple,
+      //   actions: [
+      //     TextButton(
+      //       onPressed: _done,
+      //       child: const Text(
+      //         "Done",
+      //         style: TextStyle(color: Colors.black, fontSize: 16),
+      //       ),
+      //     ),
+      //   ],
+      // ),
+
+      body: Stack(
+        children: [
+          // Camera
+          Column(
+            children: [
+              Expanded(
+                child: FutureBuilder<void>(
+                  future: _initializeControllerFuture,
+                  builder: (context, snapshot) {
+                    if (snapshot.connectionState == ConnectionState.done) {
+                      return CameraPreview(_controller);
+                    } else {
+                      return const Center(child: CircularProgressIndicator());
+                    }
+                  },
+                ),
+              ),
+            ],
           ),
-        ),
-        const SizedBox(height: 10),
-        Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            TextButton(
+
+          Positioned(
+            bottom: 20,
+            left: 20,
+            child: ElevatedButton(
               onPressed: _done,
+              style: ElevatedButton.styleFrom(
+                backgroundColor:
+                    AppDelegate.getInstance().getColor("Dark"), // Button color
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 20,
+                  vertical: 12,
+                ),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(12),
+                ),
+              ),
               child: const Text(
                 "Done",
-                style: TextStyle(color: Colors.black, fontSize: 16),
+                style: TextStyle(fontSize: 16, color: Colors.white),
               ),
             ),
-            GestureDetector(
+          ),
+          Positioned(
+            bottom: 20,
+            right: 20,
+            child: GestureDetector(
               onTap: _takePhoto,
               child: Container(
-                width: 80.0, // Outer black circle size
+                width: 80.0,
                 height: 80.0,
-                decoration: const BoxDecoration(
+                decoration: BoxDecoration(
                   shape: BoxShape.circle,
-                  color: Colors.black, // Outer black color
+                  color: Colors.black,
+                  border: Border.all(color: Colors.white, width: 2),
                 ),
                 child: Center(
                   child: Container(
-                    width: 60.0, // Inner red circle size
+                    width: 60.0,
                     height: 60.0,
                     decoration: const BoxDecoration(
                       shape: BoxShape.circle,
-                      color: Colors.red, // Inner red color
+                      color: Colors.red,
                     ),
                   ),
                 ),
               ),
             ),
-          ],
-        ),
-        const SizedBox(height: 10),
-      ],
-    ));
+          ),
+        ],
+      ),
+    );
   }
 }
