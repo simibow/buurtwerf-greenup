@@ -2,12 +2,13 @@
 
 import 'dart:math';
 
+import 'package:camera/camera.dart';
 import 'package:components_toolbox/components_toolbox.dart';
 import 'package:components_toolbox/utils/app_localizations.dart';
 import 'package:flutter/material.dart';
+import 'package:industry_project/camera.dart';
 import 'package:industry_project/dto/work_dto.dart';
 import 'package:industry_project/utils/app_colors.dart';
-import 'package:industry_project/views/add_work_page.dart';
 
 class AddWorkSliderPage extends StatefulWidget {
   final ValueNotifier<List<WorkDto>> list;
@@ -23,10 +24,17 @@ class _AddWorkSliderPageState extends State<AddWorkSliderPage> {
   double _numberOfTiles = 0;
   List<double> _randomList = [];
 
+  late List<CameraDescription> _cameras;
+
+  Future<void> _getCamera() async {
+    _cameras = await availableCameras();
+  }
+
   @override
   void initState() {
     super.initState();
     _randomList = List.generate(20, (index) => Random().nextDouble() * 20);
+    _getCamera();
   }
 
   @override
@@ -178,9 +186,8 @@ class _AddWorkSliderPageState extends State<AddWorkSliderPage> {
                       Navigator.push(
                         context,
                         MaterialPageRoute(
-                          builder: (context) => AddWorkPage(
-                            list: widget.list,
-                          ),
+                          builder: (context) =>
+                              AddWorkScreen(cameras: _cameras),
                         ),
                       );
                     },

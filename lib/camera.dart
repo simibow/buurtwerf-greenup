@@ -1,15 +1,10 @@
 import 'dart:async';
 import 'dart:io';
+
 import 'package:camera/camera.dart';
-import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
-import 'package:mime/mime.dart';
-import 'package:video_player/video_player.dart';
 import 'package:permission_handler/permission_handler.dart';
-import 'dart:convert';
-import 'package:http/http.dart' as http;
-import 'package:searchfield/searchfield.dart';
 
 class MyApp extends StatelessWidget {
   final List<CameraDescription> cameras;
@@ -40,23 +35,25 @@ class PermissionScreen extends StatefulWidget {
 //Permission as well
 
 class _PermissionScreenState extends State<PermissionScreen> {
-  PermissionStatus? _permissionStatus;
+  // PermissionStatus? _permissionStatus;
 
   Future<void> _requestPermission() async {
     final status = await Permission.camera.request();
 
-    setState(() {
-      _permissionStatus = status;
-    });
+    // setState(() {
+    //   _permissionStatus = status;
+    // });
 
-    if (status.isGranted) {
-      Navigator.push(
-          context,
-          MaterialPageRoute(
-              builder: (context) => AddWorkScreen(cameras: widget.cameras)));
-    } else {
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
-          content: Text("Camera permission is required to proceed.")));
+    if (mounted) {
+      if (status.isGranted) {
+        Navigator.push(
+            context,
+            MaterialPageRoute(
+                builder: (context) => AddWorkScreen(cameras: widget.cameras)));
+      } else {
+        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+            content: Text("Camera permission is required to proceed.")));
+      }
     }
   }
 
@@ -67,12 +64,10 @@ class _PermissionScreenState extends State<PermissionScreen> {
       body: Center(
           child: Stack(
         children: [
-          Container(
-            child: Center(
-              child: ElevatedButton(
-                onPressed: _requestPermission,
-                child: const Text("Take a photo"),
-              ),
+          Center(
+            child: ElevatedButton(
+              onPressed: _requestPermission,
+              child: const Text("Take a photo"),
             ),
           ),
         ],
@@ -249,16 +244,14 @@ class _AddWorkScreenState extends State<AddWorkScreen> {
   //Function to pick image from gallery
   AddressData? _selectedAddress;
 
-  final List<File> _photos = []; // List to store photos
+  // final List<File> _photos = []; // List to store photos
 
   // Function to pick a photo from the gallery
   Future<void> _pickFromGallery() async {
-    final List<XFile>? images = await _picker.pickMultiImage();
-    if (images != null) {
-      setState(() {
-        photos.addAll(images.map((e) => File(e.path)));
-      });
-    }
+    final List<XFile> images = await _picker.pickMultiImage();
+    setState(() {
+      photos.addAll(images.map((e) => File(e.path)));
+    });
   }
 
   // To go to camra photo screen CameraPhotoScreen
@@ -318,7 +311,7 @@ class _AddWorkScreenState extends State<AddWorkScreen> {
   ];
   List<String> displayedFlowers = [];
   List<String> selectedFlowers = [];
-  File? _imageFile;
+  // File? _imageFile;
 
 //This is searc for flowers
   void _searchFlowers(String query) {
@@ -348,6 +341,7 @@ class _AddWorkScreenState extends State<AddWorkScreen> {
     displayedFlowers = List.from(allFlowers);
   }
 
+  @override
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
@@ -442,7 +436,7 @@ class _AddWorkScreenState extends State<AddWorkScreen> {
                           : GridView.builder(
                               shrinkWrap: true, // overflow
                               physics:
-                                  NeverScrollableScrollPhysics(), // no scroll in grid
+                                  const NeverScrollableScrollPhysics(), // no scroll in grid
                               itemCount: photos.length,
                               gridDelegate:
                                   const SliverGridDelegateWithFixedCrossAxisCount(
@@ -483,8 +477,8 @@ class _AddWorkScreenState extends State<AddWorkScreen> {
                       Container(
                         width: double.infinity,
                         height: 250,
-                        decoration: BoxDecoration(
-                          color: const Color(0xFF6DBF80),
+                        decoration: const BoxDecoration(
+                          color: Color(0xFF6DBF80),
                         ),
                         child: Padding(
                           padding: const EdgeInsets.symmetric(
@@ -494,7 +488,7 @@ class _AddWorkScreenState extends State<AddWorkScreen> {
                             children: [
                               Expanded(
                                 child: Image.asset(
-                                  'assets/grass.png', // Replace
+                                  'assets/images/stacked.png', // Replace
                                   fit: BoxFit.contain,
                                 ),
                               ),
@@ -520,8 +514,8 @@ class _AddWorkScreenState extends State<AddWorkScreen> {
                       //////////////////
                       ///const SizedBox(height: 16),
                       Container(
-                        decoration: BoxDecoration(
-                          color: const Color(0xFF6DBF80),
+                        decoration: const BoxDecoration(
+                          color: Color(0xFF6DBF80),
                           borderRadius: BorderRadius.only(
                             topLeft: Radius.circular(20), // Top-left
                             topRight: Radius.circular(20), // Top-right
@@ -532,7 +526,7 @@ class _AddWorkScreenState extends State<AddWorkScreen> {
                         padding: const EdgeInsets.all(8.0),
                         child: Column(
                           children: [
-                            Align(
+                            const Align(
                               alignment: Alignment
                                   .centerLeft, // Keeps the text aligned to the left
                               child: Padding(
@@ -556,11 +550,11 @@ class _AddWorkScreenState extends State<AddWorkScreen> {
                                 });
                               },
                               decoration: InputDecoration(
-                                contentPadding: EdgeInsets.symmetric(
+                                contentPadding: const EdgeInsets.symmetric(
                                     vertical: 16.0, horizontal: 12.0),
                                 border: OutlineInputBorder(
-                                  borderSide: BorderSide(
-                                      color: const Color.fromARGB(255, 0, 0,
+                                  borderSide: const BorderSide(
+                                      color: Color.fromARGB(255, 0, 0,
                                           0), // Change the color here
                                       width: 5.0),
                                   borderRadius: BorderRadius.circular(30),
@@ -749,7 +743,7 @@ class UploadLibrary extends StatefulWidget {
 class _UploadLibraryState extends State<UploadLibrary> {
   late CameraController _controller;
   late Future<void> _initializeControllerFuture;
-  final ImagePicker _picker = ImagePicker();
+  // final ImagePicker _picker = ImagePicker();
   List<File> photos = [];
 
   // Future<void> _pickFromGallery() async {
@@ -854,7 +848,7 @@ class CameraPhotoScreen extends StatefulWidget {
 class _CameraPhotoScreenState extends State<CameraPhotoScreen> {
   late CameraController _controller;
   late Future<void> _initializeControllerFuture;
-  final ImagePicker _picker = ImagePicker();
+  // final ImagePicker _picker = ImagePicker();
 
   List<File> photos = []; // Stores multiple selected photos
 
@@ -872,18 +866,18 @@ class _CameraPhotoScreenState extends State<CameraPhotoScreen> {
       final XFile image = await _controller.takePicture();
       setState(() => photos.add(File(image.path)));
     } catch (e) {
-      print(e);
+      debugPrint(e.toString());
     }
   }
 
-  Future<void> _pickFromGallery() async {
-    final List<XFile> images = await _picker.pickMultiImage();
-    if (images != null) {
-      setState(() {
-        photos.addAll(images.map((e) => File(e.path)));
-      });
-    }
-  }
+  // Future<void> _pickFromGallery() async {
+  //   final List<XFile> images = await _picker.pickMultiImage();
+  //   if (images != null) {
+  //     setState(() {
+  //       photos.addAll(images.map((e) => File(e.path)));
+  //     });
+  //   }
+  // }
 
   void _done() {
     Navigator.pop(context, photos);
@@ -941,7 +935,7 @@ class _CameraPhotoScreenState extends State<CameraPhotoScreen> {
               child: Container(
                 width: 80.0, // Outer black circle size
                 height: 80.0,
-                decoration: BoxDecoration(
+                decoration: const BoxDecoration(
                   shape: BoxShape.circle,
                   color: Colors.black, // Outer black color
                 ),
@@ -949,7 +943,7 @@ class _CameraPhotoScreenState extends State<CameraPhotoScreen> {
                   child: Container(
                     width: 60.0, // Inner red circle size
                     height: 60.0,
-                    decoration: BoxDecoration(
+                    decoration: const BoxDecoration(
                       shape: BoxShape.circle,
                       color: Colors.red, // Inner red color
                     ),

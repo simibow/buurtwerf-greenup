@@ -6,16 +6,12 @@ import 'package:flutter/material.dart';
 import 'package:geocoding/geocoding.dart';
 import 'package:industry_project/components/biodiversity_card.dart';
 import 'package:industry_project/components/map_viewer.dart';
-//import 'package:industry_project/components/plant_row.dart';
-//import 'package:industry_project/components/statistic_card.dart';
 import 'package:industry_project/dto/work_dto.dart';
 import 'package:industry_project/share_screen.dart';
 import 'package:industry_project/utils/app_colors.dart';
 import 'package:industry_project/views/add_work_input_options.dart';
-//import 'package:industry_project/views/add_work_page.dart';
-import 'package:industry_project/views/map_page.dart';
-import 'package:translator/translator.dart';
 import 'package:industry_project/views/history_page.dart';
+import 'package:industry_project/views/map_page.dart';
 
 class HomePage extends StatefulWidget {
   const HomePage({super.key});
@@ -32,8 +28,6 @@ class _HomePageState extends State<HomePage>
   final ValueNotifier<bool> _isLoaded = ValueNotifier<bool>(false);
   final String _totalArea = "18.63";
   final String _totalTiles = "207";
-
-  GoogleTranslator translator = GoogleTranslator();
 
   /// List of work points
   ValueNotifier<List<WorkDto>> _workPointList =
@@ -129,12 +123,12 @@ class _HomePageState extends State<HomePage>
                             iconColor: Colors.white,
                             iconSize: 32,
                             onPressed: () {
-                               Navigator.push(
-                                context,
-                                MaterialPageRoute(builder: (context) => const ShareToSocials())
-                               );
-                            }
-                          )
+                              Navigator.push(
+                                  context,
+                                  MaterialPageRoute(
+                                      builder: (context) =>
+                                          const ShareToSocials()));
+                            })
                       ],
                     ),
                     AutoText(
@@ -230,9 +224,9 @@ class _HomePageState extends State<HomePage>
                           shadow: CustomShadows.regular,
                           onPressed: () {
                             Navigator.push(
-                              context, 
-                              MaterialPageRoute(builder: (context) => const HistoryPage())
-                            );
+                                context,
+                                MaterialPageRoute(
+                                    builder: (context) => const HistoryPage()));
                           },
                         )
                       ],
