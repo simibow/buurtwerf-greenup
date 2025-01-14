@@ -18,7 +18,7 @@ class MapViewer extends StatefulWidget {
 }
 
 class _MapViewerState extends State<MapViewer> {
-  double _zoom = 18;
+  final double _zoom = 18;
   final List<LatLng> _latLngList = [];
   final ValueNotifier<bool> _markersHasLoaded = ValueNotifier(false);
   final ValueNotifier<int> _markerIndex = ValueNotifier(0);
@@ -72,7 +72,7 @@ class _MapViewerState extends State<MapViewer> {
       icon: Icons.map,
       page: CustomMap(
         markers: _markers,
-        initialCenter: _latLngList.isNotEmpty ? _latLngList.first : LatLng(0, 0),
+        initialCenter: _latLngList.isNotEmpty ? _latLngList.first : const LatLng(0, 0),
         initialZoom: _zoom,
       ),
     );

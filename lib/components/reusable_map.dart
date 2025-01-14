@@ -9,12 +9,12 @@ class CustomMap extends StatelessWidget {
   final MapController? mapController;
 
   const CustomMap({
-    Key? key,
+    super.key,
     required this.markers,
     required this.initialCenter,
     this.initialZoom = 15,
     this.mapController,
-  }) : super(key: key);
+  });
 
   @override
   Widget build(BuildContext context) {
