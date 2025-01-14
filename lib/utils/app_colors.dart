@@ -8,4 +8,5 @@ class AppColors {
   static const Color green = Color(0xFF04BB2F);
   static const Color lightGreen = Color(0x811A863F);
   static const Color disable = Color(0xFF8F8F8F);
+  static const Color blue = Color(0xFF1E91FF);
 }

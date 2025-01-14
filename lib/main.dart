@@ -1,9 +1,12 @@
 import 'package:components_toolbox/components_toolbox.dart';
 import 'package:components_toolbox/utils/app_localizations.dart';
+import 'package:firebase_core/firebase_core.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:industry_project/views/home_page.dart';
-import 'package:firebase_core/firebase_core.dart';
+import 'package:industry_project/views/web/web_home_page.dart';
+
 import 'firebase_options.dart';
 
 Future<void> initColors() async {
@@ -56,11 +59,10 @@ class MyApp extends StatelessWidget {
         return supportedLocales.first;
       },
       theme: ThemeData(
-        colorScheme: ColorScheme.fromSeed(seedColor: Colors.deepPurple),
-        useMaterial3: true,
-        fontFamily: 'Figtree'
-      ),
-      home: const HomePage(),
+          colorScheme: ColorScheme.fromSeed(seedColor: Colors.deepPurple),
+          useMaterial3: true,
+          fontFamily: 'Figtree'),
+      home: kIsWeb ? const WebHomePage() : const HomePage(),
       // home: const chooseInputMethod(), Testing Karolina
     );
   }
