@@ -15,6 +15,7 @@ import 'package:industry_project/views/add_work_input_options.dart';
 //import 'package:industry_project/views/add_work_page.dart';
 import 'package:industry_project/views/map_page.dart';
 import 'package:translator/translator.dart';
+import 'package:industry_project/views/history_page.dart';
 
 class HomePage extends StatefulWidget {
   const HomePage({super.key});
