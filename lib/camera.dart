@@ -589,7 +589,7 @@ class _AddWorkScreenState extends State<AddWorkScreen> {
                                 ),
                                 hintText: 'Search for the address',
                                 hintStyle: const TextStyle(
-                                  color: Color.fromARGB(255, 0, 0, 0),
+                                  color: Color.fromARGB(255, 255, 255, 255),
                                 ),
                               ),
                             ),
@@ -732,14 +732,24 @@ class _AddWorkScreenState extends State<AddWorkScreen> {
                                   ),
                                   subtitle: Text(_getScientificName(flower)),
                                   trailing: IconButton(
-                                    icon: Icon(
-                                      isSelected ? Icons.close : Icons.add,
-                                      color: isSelected
-                                          ? Colors.red
-                                          : Colors.white,
-                                    ),
                                     onPressed: () =>
                                         _toggleFlowerSelection(flower),
+                                    icon: Container(
+                                      width: 60.0, // Adjust size as needed
+                                      height: 60.0, // Adjust size as needed
+                                      decoration: BoxDecoration(
+                                        color: Colors
+                                            .green, // Set the color of the circle
+                                        shape: BoxShape
+                                            .circle, // Makes it circular
+                                      ),
+                                      child: const Icon(
+                                        Icons.add, // Plus icon
+                                        color:
+                                            Colors.white, // Set the icon color
+                                        size: 30.0, // Adjust the icon size
+                                      ),
+                                    ),
                                   ),
                                   onTap: () => _toggleFlowerSelection(flower),
                                 );
