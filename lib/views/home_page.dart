@@ -12,10 +12,10 @@ import 'package:industry_project/dto/work_dto.dart';
 import 'package:industry_project/share_screen.dart';
 import 'package:industry_project/utils/app_colors.dart';
 import 'package:industry_project/views/add_work_input_options.dart';
+import 'package:industry_project/views/history_page.dart';
 //import 'package:industry_project/views/add_work_page.dart';
 import 'package:industry_project/views/map_page.dart';
 import 'package:translator/translator.dart';
-import 'package:industry_project/views/history_page.dart';
 
 class HomePage extends StatefulWidget {
   const HomePage({super.key});
@@ -100,11 +100,15 @@ class _HomePageState extends State<HomePage>
         height: MediaQuery.of(context).size.height,
         width: MediaQuery.of(context).size.width,
         decoration: const BoxDecoration(
-            gradient: LinearGradient(
-          colors: [AppColors.topLinearGradient, AppColors.bottomLinearGradient],
-          begin: Alignment.topCenter,
-          end: Alignment.bottomCenter,
-        )),
+          gradient: LinearGradient(
+            colors: [
+              AppColors.topLinearGradient,
+              AppColors.bottomLinearGradient
+            ],
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+          ),
+        ),
         child: SafeArea(
             child: SingleChildScrollView(
           child: AutoScaleAnimatedColumn(
@@ -129,12 +133,12 @@ class _HomePageState extends State<HomePage>
                             iconColor: Colors.white,
                             iconSize: 32,
                             onPressed: () {
-                               Navigator.push(
-                                context,
-                                MaterialPageRoute(builder: (context) => const ShareToSocials())
-                               );
-                            }
-                          )
+                              Navigator.push(
+                                  context,
+                                  MaterialPageRoute(
+                                      builder: (context) =>
+                                          const ShareToSocials()));
+                            })
                       ],
                     ),
                     AutoText(
@@ -230,9 +234,9 @@ class _HomePageState extends State<HomePage>
                           shadow: CustomShadows.regular,
                           onPressed: () {
                             Navigator.push(
-                              context, 
-                              MaterialPageRoute(builder: (context) => const HistoryPage())
-                            );
+                                context,
+                                MaterialPageRoute(
+                                    builder: (context) => const HistoryPage()));
                           },
                         )
                       ],
