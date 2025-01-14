@@ -168,7 +168,7 @@ class _CustomMarkerState extends State<CustomMarker> {
                 color: widget.markerIndex.value == widget.index
                     ? AppDelegate.getInstance().getColor("AppBar")
                     : Colors.transparent,
-                height: 120,
+                height: 130,
                 width: 100,
                 padding: 2,
                 radius: 16,
@@ -201,7 +201,7 @@ class _CustomMarkerState extends State<CustomMarker> {
                                   maxLines: 1,
                                 ),
                                 AutoText(
-                                  "Area: ${(widget.workPointList.value[widget.index].numberOfTiles * 0.09).toString()} m²",
+                                  "Area: ${(widget.workPointList.value[widget.index].area).toString()} m²",
                                   fontSize: 10,
                                   fontFamily: 'Travelling',
                                   textColor: Colors.black,
@@ -246,12 +246,12 @@ class _CustomMarkerState extends State<CustomMarker> {
             ),
             GestureDetector(
               onTap: () {
-                ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-                  content: AutoText(
-                    "Address: ${widget.workPointList.value[widget.index].address}",
-                    textColor: Colors.white,
-                  ),
-                ));
+                // ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+                //   content: AutoText(
+                //     "Address: ${widget.workPointList.value[widget.index].address}",
+                //     textColor: Colors.white,
+                //   ),
+                // ));
                 setState(() {
                   widget.markerIndex.value = widget.index;
                 });
