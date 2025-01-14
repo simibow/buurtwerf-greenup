@@ -228,7 +228,12 @@ class _HomePageState extends State<HomePage>
                           color: _appDelegate.getColor("AppBar"),
                           textColor: Colors.white,
                           shadow: CustomShadows.regular,
-                          onPressed: () {},
+                          onPressed: () {
+                            Navigator.push(
+                              context, 
+                              MaterialPageRoute(builder: (context) => HistoryPage())
+                            );
+                          },
                         )
                       ],
                     ),
