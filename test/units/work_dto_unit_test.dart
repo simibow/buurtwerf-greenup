@@ -81,9 +81,12 @@ void main() {
 
       expect(workDto.address, '123 Main St');
       expect(workDto.time, 1726347600000);
-      expect(workDto.latitude, 0);
-      expect(workDto.longitude, 0);
-      expect(workDto.numberOfTiles, 0);
+      expect(workDto.latitude, 12.34);
+      expect(workDto.longitude, 56.78);
+      expect(workDto.numberOfTiles, 30);
+      expect(workDto.area, 10.0);
+      expect(workDto.images, ["https://images.squarespace-cdn.com/content/58aa4fc51e5b6ce697e5bf40/1562931739073-I9TEQFMCIUQUE4V4WNBY/House+-+dutch+gardens.jpg?format=1500w&content-type=image%2Fjpeg"]);
+      expect(workDto.plants, ["Lavender", "Oak"]);
     });
 
     // test('fromJson throws an error for invalid date format', () {
