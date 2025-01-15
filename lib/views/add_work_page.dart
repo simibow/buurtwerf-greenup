@@ -35,12 +35,16 @@ class _AddWorkPageState extends State<AddWorkPage>
 
   Future<WorkDto> _addWork(String address) async {
     var loc = await locationFromAddress(address);
+    final numberOfTiles = int.tryParse(_numberOfTileController.text) ?? 0;
     return WorkDto(
       address: address,
-      date: DateTime.now(),
+      time: DateTime.now().millisecondsSinceEpoch,
+      area: numberOfTiles*0.09,
       latitude: loc.first.latitude,
       longitude: loc.first.longitude,
-      numberOfTiles: int.tryParse(_numberOfTileController.text) ?? 0,
+      numberOfTiles: numberOfTiles,
+      images: ["https://images.squarespace-cdn.com/content/58aa4fc51e5b6ce697e5bf40/1562931739073-I9TEQFMCIUQUE4V4WNBY/House+-+dutch+gardens.jpg?format=1500w&content-type=image%2Fjpeg"],
+      plants: ["Lavender", "Oak"]
     );
   }
 
@@ -135,7 +139,7 @@ class _AddWorkPageState extends State<AddWorkPage>
                       keyboardType: TextInputType.number,
                     ),
                     AutoText(
-                        "Surface greened: ${((int.tryParse(_numberOfTileController.text) ?? 0) * 0.009).toStringAsPrecision(3)} m2"),
+                        "Surface greened: ${((int.tryParse(_numberOfTileController.text) ?? 0) * 0.09).toStringAsPrecision(3)} m2"),
                   ],
                 ),
               ),
