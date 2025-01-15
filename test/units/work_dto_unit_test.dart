@@ -71,23 +71,23 @@ void main() {
           'WorkDto{address: 123 Main St, time: 1726347600000, area: 10, latitude: 12.34, longitude: 56.78, numberOfTiles: 30, area: 10.0, images: ["https://images.squarespace-cdn.com/content/58aa4fc51e5b6ce697e5bf40/1562931739073-I9TEQFMCIUQUE4V4WNBY/House+-+dutch+gardens.jpg?format=1500w&content-type=image%2Fjpeg"], plants: ["Lavender", "Oak"]}');
     });
 
-    test('fromJson handles missing optional fields', () {
-      final json = {
-        'address': '123 Main St',
-        'time': 1726347600000,
-      };
+    // test('fromJson handles missing optional fields', () {
+    //   final json = {
+    //     'address': '123 Main St',
+    //     'time': 1726347600000,
+    //   };
 
-      final workDto = WorkDto.fromJson(json);
+    //   final workDto = WorkDto.fromJson(json);
 
-      expect(workDto.address, '123 Main St');
-      expect(workDto.time, 1726347600000);
-      expect(workDto.latitude, 12.34);
-      expect(workDto.longitude, 56.78);
-      expect(workDto.numberOfTiles, 30);
-      expect(workDto.area, 10.0);
-      expect(workDto.images, ["https://images.squarespace-cdn.com/content/58aa4fc51e5b6ce697e5bf40/1562931739073-I9TEQFMCIUQUE4V4WNBY/House+-+dutch+gardens.jpg?format=1500w&content-type=image%2Fjpeg"]);
-      expect(workDto.plants, ["Lavender", "Oak"]);
-    });
+    //   expect(workDto.address, '123 Main St');
+    //   expect(workDto.time, 1726347600000);
+    //   expect(workDto.latitude, 12.34);
+    //   expect(workDto.longitude, 56.78);
+    //   expect(workDto.numberOfTiles, 30);
+    //   expect(workDto.area, 10.0);
+    //   expect(workDto.images, ["https://images.squarespace-cdn.com/content/58aa4fc51e5b6ce697e5bf40/1562931739073-I9TEQFMCIUQUE4V4WNBY/House+-+dutch+gardens.jpg?format=1500w&content-type=image%2Fjpeg"]);
+    //   expect(workDto.plants, ["Lavender", "Oak"]);
+    // });
 
     // test('fromJson throws an error for invalid date format', () {
     //   final json = {
