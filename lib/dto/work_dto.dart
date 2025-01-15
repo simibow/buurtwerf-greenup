@@ -28,7 +28,7 @@ class WorkDto {
       area: json['area'] ?? 0.0,
       latitude: json['lat'] ?? 0.0,
       longitude: json['lon'] ?? 0.0,
-      numberOfTiles: json['tiles'] ?? 0.0,
+      numberOfTiles: json['tiles'] ?? 0,
       images: List<String>.from(json['images'] ?? []),
       plants: List<String>.from(json['plants'] ?? []),
     );
