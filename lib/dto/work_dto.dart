@@ -23,14 +23,14 @@ class WorkDto {
 
   static WorkDto fromJson(Map<String, dynamic> json) {
     return WorkDto(
-      address: json['address'],
-      time: json['time'],
-      area: json['area'],
-      latitude: json['lat'],
-      longitude: json['lon'],
-      numberOfTiles: json['tiles'],
-      images: List<String>.from(json['images']),
-      plants: List<String>.from(json['plants']),
+      address: json['address'] ?? '',
+      time: json['time'] ?? 0,
+      area: json['area'] ?? 0.0,
+      latitude: json['lat'] ?? 0.0,
+      longitude: json['lon'] ?? 0.0,
+      numberOfTiles: json['tiles'] ?? 0.0,
+      images: List<String>.from(json['images'] ?? []),
+      plants: List<String>.from(json['plants'] ?? []),
     );
   }
 
