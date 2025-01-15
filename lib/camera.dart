@@ -722,32 +722,36 @@ class _AddWorkScreenState extends State<AddWorkScreen> {
                                     flower,
                                     style: TextStyle(
                                       color: isSelected
-                                          ? const Color.fromARGB(
-                                              255, 255, 255, 255)
-                                          : Colors.black,
+                                          ? Colors.white
+                                          : Colors.white,
                                       fontWeight: isSelected
                                           ? FontWeight.bold
                                           : FontWeight.normal,
                                     ),
                                   ),
-                                  subtitle: Text(_getScientificName(flower)),
+                                  subtitle: AutoText(
+                                    _getScientificName(flower),
+                                    textColor: Colors.white,
+                                    fontWeight: FontWeight.w200,
+                                  ),
                                   trailing: IconButton(
                                     onPressed: () =>
                                         _toggleFlowerSelection(flower),
                                     icon: Container(
                                       width: 60.0, // Adjust size as needed
                                       height: 60.0, // Adjust size as needed
-                                      decoration: BoxDecoration(
+                                      decoration: const BoxDecoration(
                                         color: Colors
-                                            .green, // Set the color of the circle
+                                            .white, // Set the color of the circle
                                         shape: BoxShape
                                             .circle, // Makes it circular
                                       ),
-                                      child: const Icon(
-                                        Icons.add, // Plus icon
-                                        color:
-                                            Colors.white, // Set the icon color
-                                        size: 30.0, // Adjust the icon size
+                                      child: Icon(
+                                        isSelected ? Icons.close : Icons.add,
+                                        color: isSelected
+                                            ? Colors.red
+                                            : Colors.black,
+                                        size: 30,
                                       ),
                                     ),
                                   ),

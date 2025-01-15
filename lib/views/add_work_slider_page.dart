@@ -24,7 +24,7 @@ class _AddWorkSliderPageState extends State<AddWorkSliderPage> {
   double _numberOfTiles = 0;
   List<double> _randomList = [];
 
-  late List<CameraDescription> _cameras;
+  List<CameraDescription> _cameras = [];
 
   Future<void> _getCamera() async {
     _cameras = await availableCameras();

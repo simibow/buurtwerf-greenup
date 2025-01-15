@@ -2,6 +2,7 @@
 
 //import 'dart:ffi';
 
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:components_toolbox/components_toolbox.dart';
 import 'package:components_toolbox/utils/app_localizations.dart';
 import 'package:flutter/material.dart';
@@ -17,9 +18,6 @@ import 'package:industry_project/views/add_work_input_options.dart';
 import 'package:industry_project/views/history_page.dart';
 //import 'package:industry_project/views/add_work_page.dart';
 import 'package:industry_project/views/map_page.dart';
-import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:industry_project/views/history_page.dart';
-import 'package:industry_project/views/map_page.dart';
 
 class HomePage extends StatefulWidget {
   const HomePage({super.key});
@@ -34,7 +32,8 @@ class _HomePageState extends State<HomePage>
 
   /// Boolean value notifier to check if the data is loaded
   final ValueNotifier<bool> _isLoaded = ValueNotifier<bool>(false);
-  bool isDashboardLoaded = false; // track whether the datshboard info is fetched
+  bool isDashboardLoaded =
+      false; // track whether the datshboard info is fetched
   double totalArea = 0; // "18.63"
   int totalTiles = 0; // "207"
 
@@ -49,8 +48,14 @@ class _HomePageState extends State<HomePage>
       // final QuerySnapshot dashboardSnapshot = await FirebaseFirestore.instance.collection('dashboard').get();
 
       // Extract data for the 'area' and 'tiles' documents
-      final areaDoc = await FirebaseFirestore.instance.collection('dashboard').doc('area').get();
-      final tilesDoc = await FirebaseFirestore.instance.collection('dashboard').doc('tiles').get();
+      final areaDoc = await FirebaseFirestore.instance
+          .collection('dashboard')
+          .doc('area')
+          .get();
+      final tilesDoc = await FirebaseFirestore.instance
+          .collection('dashboard')
+          .doc('tiles')
+          .get();
 
       // Update the state with the retrieved values
       setState(() {
@@ -83,7 +88,8 @@ class _HomePageState extends State<HomePage>
     // await Future.delayed(const Duration(seconds: 2));
     try {
       // Fetch plot data (work points) from Firebase
-      final QuerySnapshot snapshot = await FirebaseFirestore.instance.collection('plots').get();
+      final QuerySnapshot snapshot =
+          await FirebaseFirestore.instance.collection('plots').get();
 
       // Map the documents to WorkDto objects
       List<WorkDto> workPoints = snapshot.docs.map((doc) {
