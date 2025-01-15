@@ -68,7 +68,7 @@ void main() {
       final string = workDto.toString();
 
       expect(string,
-          'WorkDto{address: 123 Main St, time: 1726347600000, area: 10, latitude: 12.34, longitude: 56.78, numberOfTiles: 30, area: 10.0, images: ["https://images.squarespace-cdn.com/content/58aa4fc51e5b6ce697e5bf40/1562931739073-I9TEQFMCIUQUE4V4WNBY/House+-+dutch+gardens.jpg?format=1500w&content-type=image%2Fjpeg"], plants: ["Lavender", "Oak"]}');
+          'WorkDto{address: 123 Main St, time: 1726347600000, area: 10, latitude: 12.34, longitude: 56.78, numberOfTiles: 30, images: ["https://images.squarespace-cdn.com/content/58aa4fc51e5b6ce697e5bf40/1562931739073-I9TEQFMCIUQUE4V4WNBY/House+-+dutch+gardens.jpg?format=1500w&content-type=image%2Fjpeg"], plants: ["Lavender", "Oak"]}');
     });
 
     // test('fromJson handles missing optional fields', () {
