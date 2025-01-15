@@ -37,7 +37,7 @@ void main() {
       final json = workDto.toJson();
 
       expect(json['address'], '123 Main St');
-      expect(json['date'], '2024-01-01');
+      expect(json['time'], 1726347600000);
       expect(json['latitude'], 12.34);
       expect(json['longitude'], 56.78);
     });
