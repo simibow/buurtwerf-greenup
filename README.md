@@ -1,7 +1,19 @@
 # Project Name
 
 ## Overview
-Provide a brief description of your project, its purpose, and its main features.
+This project is a Flutter application for the Buurtwerf volunteer organization. The app's main aim is to help volunteers helps track the number of tiles that are removed from the terraces of the houses in the Bennekel area of Eindhoven. 
+
+## Features
+- **Dashboard:** Shows all the tiles removed and the total area greened in the whole neighbourhood. 
+- **Map:** Shows markers at all the greened plots on a map that is interactive. The users can search for an address with a search bar, click on a marker and get basic information about the plot or navigate to the page of an individual plot.
+- **Biodiversity page:** Shows the impact of the plants in the neighbourhood. The page shows the total amount of plants, as well as the top planted plants with special properties like attracting bees, producing a lot of oxygen or being edible. Has to be connected to the database.  
+- **History page:** Allows the user to filter the map per date to see what plots were greened up to that point. Allows the volunteers to see how the area has become greener over time. 
+- **Share:** (Under developement) Allows the users to share milestones about the amount of tiles/area greened. Has to be connected to the database.
+- **Add a work:** (Under developement) Allows the user to add a new plot to the map. Has to be connected to the database.
+- **Plot detail page:** Shows details about the individual greened plot such as plants, images, date, tiles and area greened.
+- **Tile input page (slider):** Allows the user to input the number of tiles with a slider. The area greened and amount of tiles are visualised in an engaging way.
+- **Tile input page (speech to text):** Allows the user to input the number of tiles in a hands-free way by speech recognition technology.
+- **Area measurement page (AR):** Allows the user to calculate the area and number of tiles without measuring it, with the help of AR technology and depth sensing.
 
 ## Table of Contents
 - [Installation](#installation)
@@ -67,6 +79,19 @@ industry-project/
 - [flutter_map](https://pub.dev/packages/flutter_map)
 - [latlong2](https://pub.dev/packages/latlong2)
 - [geocoding](https://pub.dev/packages/geocoding)
+- [speech_to_text](https://pub.dev/packages/speech_to_text)
+- [permission_handler](https://pub.dev/packages/permission_handler)
+- [syncfusion_flutter_charts](https://pub.dev/packages/syncfusion_flutter_charts)
+- [syncfusion_flutter_sliders](https://pub.dev/packages/syncfusion_flutter_sliders)
+- [translator](https://pub.dev/packages/translator)
+- [share_plus](https://pub.dev/packages/share_plus)
+- [path_provider](https://pub.dev/packages/path_provider)
+- [ar_flutter_plugin_flutterflow](https://pub.dev/packages/ar_flutter_plugin_flutterflow)
+- [just_audio](https://pub.dev/packages/just_audio)
+- [intl](https://pub.dev/packages/intl)
+- [firebase_core](https://pub.dev/packages/firebase_core)
+- [cloud_firestore](https://pub.dev/packages/cloud_firestore)
+- [url_launcher](https://pub.dev/packages/url_launcher)
 
 
 ## Running Tests
