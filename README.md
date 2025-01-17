@@ -1,4 +1,4 @@
-# AddWorp page
+# AddWork page
 
 ## Overview
 THis flutter application is linked to the home page and can be accessed with the click of a button after running the app. It captures photos and manage address and flower search functionalities. 
