@@ -4,12 +4,11 @@
 THis flutter application is linked to the home page and can be accessed with the click of a button after running the app. It captures photos and manage address and flower search functionalities. 
 
 ## Table of Contents
-- [Installation](#installation)
-- [Usage](#usage)
-- [Code Structure](#code-structure)
-- [Running Tests](#running-tests)
-- [CI/CD](#cicd)
-- [Contributing](#contributing)
+- [Features](#Features)
+- [Installation](#Installation)
+- [Dependoncies](#Dependonciese)
+- [Funtionality](#Funtionality)
+
 
 ## Features
 - Photo capture 
@@ -40,7 +39,7 @@ THis flutter application is linked to the home page and can be accessed with the
 
 
 
-## Funtionality and how it works 
+## Funtionality 
 
 
 ### Camera Permission
